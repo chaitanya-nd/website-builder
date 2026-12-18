@@ -1088,9 +1088,9 @@ function BodyEditor({ html, onSave, onClose, pick }: { html: string; onSave: (h:
   const [src, setSrc] = useState(html)
   const fr = useRef<HTMLIFrameElement>(null)
   const cd = () => fr.current?.contentDocument || null
-  const read = () => (mode === 'visual' ? cd()?.body.innerHTML ?? src : src)
+  const read = () => (mode === 'visual' ? cd()?.body?.innerHTML ?? src : src)
   const exec = (cmd: string, val?: string) => { const d = cd(); if (!d) return; fr.current?.contentWindow?.focus(); d.execCommand(cmd, false, val) }
-  const switchTo = (m: 'visual' | 'html') => { if (m === mode) return; if (mode === 'visual') setSrc(cd()?.body.innerHTML ?? src); setMode(m) }
+  const switchTo = (m: 'visual' | 'html') => { if (m === mode) return; if (mode === 'visual') setSrc(cd()?.body?.innerHTML ?? src); setMode(m) }
   const [ask, setAsk] = useState('')
   const [askBusy, setAskBusy] = useState(false)
   const [askNote, setAskNote] = useState<{ text: string; err?: boolean } | null>(null)
