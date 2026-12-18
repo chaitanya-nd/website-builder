@@ -1,0 +1,14 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.wpress
+rwp.zip
+media/
+shot.png
+.DS_Store
+# Large imported media (comes from the .wpress seed); keep the repo small
+public/wp-content/
+assets/garment type thumbnails 1/

@@ -1,0 +1,48 @@
+/* AI sections (Pages → "AI sections" tab): the generic page-builder blocks from cms.css,
+   re-coloured so they sit naturally under the dark "Midnight" templates. Only affects .ai-sections. */
+.cms.ai-sections {
+  --bg: transparent;
+  --fg: #f4f2ee;
+  --muted: #a9a6b2;
+  --line: rgba(255, 255, 255, 0.1);
+  --brand: #3b82f6;
+  --soft: rgba(59, 130, 246, 0.12);
+  background: transparent;
+  color: #f4f2ee;
+  font-family: inherit;
+}
+.cms.ai-sections h2, .cms.ai-sections h3, .cms.ai-sections h4 { color: #f4f2ee; }
+.cms.ai-sections a { color: #7cb3ff; }
+.cms.ai-sections .feature, .cms.ai-sections .plan, .cms.ai-sections .quote, .cms.ai-sections .card,
+.cms.ai-sections .btn.secondary, .cms.ai-sections .tab-list button {
+  background: #0a0a0f;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f4f2ee;
+}
+.cms.ai-sections .btn.light { background: #f4f2ee; color: #000; }
+.cms.ai-sections .cta.dark { background: #0a0a0f; border-block: 1px solid rgba(255, 255, 255, 0.09); }
+.cms.ai-sections .cta.light { background: rgba(59, 130, 246, 0.1); color: #f4f2ee; }
+.cms.ai-sections .hero { background: transparent; }
+.cms.ai-sections .wp-html { width: min(1180px, 100% - 2rem); margin-inline: auto; padding: 3rem 0; }
+@media (max-width: 760px) {
+  .cms.ai-sections .two, .cms.ai-sections .g2, .cms.ai-sections .g3, .cms.ai-sections .g4 { grid-template-columns: 1fr; }
+}
+
+/* ---- Builder elements + Style group ---- */
+.wb-blk{width:100%}
+.wb-w-narrow>*{max-width:720px;margin-left:auto;margin-right:auto}
+.wb-w-wide>*{max-width:1400px}
+.wb-w-full>*{max-width:none!important;padding-left:0!important;padding-right:0!important}
+@media (max-width:767px){.wb-hide-m{display:none!important}}
+@media (min-width:768px){.wb-hide-d{display:none!important}}
+.wb-heading .sub{max-width:720px;opacity:.8}
+.wb-text p{margin:0 0 1em;line-height:1.7}
+.wb-image figure{margin:0}.wb-image img{max-width:100%;height:auto;display:block;margin:0 auto}.wb-image figure.round img{border-radius:var(--r,16px)}
+.wb-image figcaption,.wb-video figcaption{font-size:.85em;opacity:.7;text-align:center;margin-top:8px}
+.wb-buttons .btns{display:flex;gap:12px;flex-wrap:wrap}
+[style*="text-align: center"] .wb-buttons .btns,.wb-buttons .btns:only-child{justify-content:inherit}
+.wb-quote blockquote{margin:0;padding:8px 0 8px 22px;border-left:4px solid var(--accent,#3b82f6);font-size:1.25em;line-height:1.5}.wb-quote cite{display:block;margin-top:10px;font-size:.8em;opacity:.7;font-style:normal}
+.wb-divider{border:0;border-top:1px solid var(--line,rgba(127,127,127,.3));margin-top:8px;margin-bottom:8px}.wb-divider.dots{border-top:3px dotted var(--line,rgba(127,127,127,.5))}
+.wb-gallery figure{margin:0}.wb-gallery img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-sm,10px);display:block}
+.wb-video{margin:0;position:relative}.wb-video iframe,.wb-video video{width:100%;aspect-ratio:16/9;border:0;border-radius:var(--r-sm,10px);background:#000;display:block}
+.wb-columns .feature img{max-width:100%;height:auto;border-radius:var(--r-sm,10px);margin-bottom:10px}
