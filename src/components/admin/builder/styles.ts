@@ -133,4 +133,27 @@ kbd{background:#f0f0f0;border:1px solid #ddd;border-radius:2px;padding:0 5px;fon
 .wb-root .wb-prompt-row textarea{background:transparent!important;border:0!important;outline:0!important;color:#e6edf3!important;resize:none;padding:0!important;min-height:24px;max-height:160px;line-height:1.6;font:inherit;font-size:15px;flex:1}
 .wb-root .wb-prompt-row textarea::placeholder{color:#6e7681}
 .wb-send{flex:none;height:30px;padding:0 12px;font-size:14px;border-radius:4px;border:1px solid #30363d;background:#21262d;color:#c9d1d9;font:inherit;cursor:pointer}.wb-send:hover:not(:disabled){background:#30363d}.wb-send:disabled{opacity:.35;cursor:default}
+
+/* ---- Ask bar: dark, larger; element shimmer while the assistant works ---- */
+.wb-inl-pill{position:relative;gap:12px;padding:7px 8px 7px 10px;min-height:52px;background:#0f1f26;color:#e6f4f1;box-shadow:0 0 0 1.5px #2bb3a3,0 0 0 5px #2bb3a326,0 14px 40px #000c}
+.wb-inl-av{width:32px;height:32px;font-size:14px;background:#2bb3a3;color:#06201c;border:0;font-weight:700}
+.wb-root .wb-inl-pill input:not([type=checkbox]):not([type=radio]):not([type=file]){font-size:15px;color:#f2fbf9!important;padding:6px 2px!important}
+.wb-root .wb-inl-pill input::placeholder{color:#7fa8a2}
+.wb-inl-send{width:36px;height:36px;font-size:16px;background:#2bb3a3;color:#06201c;font-weight:700}.wb-inl-send:hover:not(:disabled){background:#4fd1c1}.wb-inl-send:disabled{background:#1c3a40;color:#5f8a86}
+.wb-inl-x{width:36px;height:36px;font-size:13px;background:#0f1f26;box-shadow:0 0 0 1.5px #2bb3a3,0 10px 30px #000b}.wb-inl-x:hover{background:#1c3a40}
+.wb-inl-note{background:#0f1f26;color:#e6f4f1;font-size:13.5px;padding:10px 14px;border-radius:14px;box-shadow:0 0 0 1px #2bb3a380,0 12px 36px #000b}.wb-inl-note.err{background:#2a1517;color:#ffb4ab;box-shadow:0 0 0 1px #ef444480}
+.wb-inl-note button{color:#5eead4}
+.wb-inl-pill.busy::before{content:'';position:absolute;left:14px;right:14px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#2bb3a3,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:wbbar 1.3s ease-in-out infinite}
+.wb-inl-pill.busy .wb-inl-av i{color:#06201c}
+.wb-dots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.wb-dots i{width:4px;height:4px;border-radius:50%;background:#2bb3a3;animation:wbdot 1.1s ease-in-out infinite}.wb-dots i:nth-child(2){animation-delay:.15s}.wb-dots i:nth-child(3){animation-delay:.3s}
+.wb-inl-status{flex:1;min-width:0;font-size:14.5px;color:#bfe9e3;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-ov.working{overflow:hidden;outline:2px solid #2bb3a3cc;outline-offset:-2px;animation:wbbreath 1.8s ease-in-out infinite}
+.wb-ov.working::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,#2bb3a340 50%,transparent 65%);background-size:250% 100%;animation:wbsweep 1.6s linear infinite;pointer-events:none}
+.wb-ov.working::after{content:'';position:absolute;inset:0;background:#0000002e;pointer-events:none}
+.wb-ov.done{animation:wbdone 1s ease-out 1}
+@keyframes wbbar{0%{background-position:-60% 0}100%{background-position:160% 0}}
+@keyframes wbdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes wbbreath{0%,100%{outline-color:#2bb3a355}50%{outline-color:#2bb3a3}}
+@keyframes wbsweep{from{background-position:150% 0}to{background-position:-100% 0}}
+@keyframes wbdone{0%{box-shadow:inset 0 0 0 3px #2bb3a3}100%{box-shadow:inset 0 0 0 3px #2bb3a300}}
 `

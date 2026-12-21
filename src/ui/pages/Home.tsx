@@ -109,7 +109,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
   return (
     <div className="av-page av-home">
       {/* HERO */}
-      <section className="av-hero av-hero2">
+      <section className="av-hero av-hero2" data-acf="home_banner_section">
         <div className="av-hero2-bg" aria-hidden="true" />
         <div className="av-wrap av-hero-in">
           <HeroShow
@@ -147,7 +147,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* LOGOS */}
-      <section className="av-brands" id="brands">
+      <section className="av-brands" id="brands" data-acf="home_brand_section">
         <h2 className="av-eyebrow center">{tx(q(brand, 'h2'))}</h2>
         <div className="av-marquee">
           <div className="av-marquee-t">
@@ -162,7 +162,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* PLATFORM */}
-      <section className="av-ink av-platform">
+      <section className="av-ink av-platform" data-acf="hm_create_ready_section">
         <div className="av-wrap">
           <CategoryShowcase tabs={showcase}
             aside={
@@ -188,7 +188,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* STEPS */}
-      <section className="av-steps">
+      <section className="av-steps" data-acf="home_steps_section">
         <div className="av-wrap">
           <Toggle
             tabs={tabs}
@@ -217,7 +217,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* PHOTOSHOOTS */}
-      <section className="av-photo">
+      <section className="av-photo" data-acf="home_photoshoots_section">
         <div className="av-wrap av-photo-in">
           <div className="av-photo-l">
             <Words as="h2" text={tx(q(phC, 'h2'))} className="av-display sm" accent={3} />
@@ -236,7 +236,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* CHOOSE PERFECT */}
-      <section className="av-split">
+      <section className="av-split" data-acf="home_choose_perfect_section">
         <div className="av-wrap av-split-in">
           <figure className="av-split-img" data-reveal><img src={cp.img} alt="" loading="lazy" /></figure>
           <div className="av-split-t">
@@ -248,7 +248,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* CATALOGUE CREATION — pinned horizontal scroll */}
-      <section className="av-ink av-cc">
+      <section className="av-ink av-cc" data-acf="home_catalogue_creation_section">
         <CardStack
           intro={
             <div className="av-cc-intro">
@@ -269,7 +269,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* STATS */}
-      <section className="av-stats">
+      <section className="av-stats" data-acf="home_brand_choose_section">
         <div className="av-wrap">
           <Words as="h2" text={tx(q(bcH, 'h2'))} className="av-display sm" accent={2} />
           <Rich html={inline(bcH)} className="av-lead" />
@@ -289,7 +289,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* CUSTOMERS */}
-      <section className="av-split rev">
+      <section className="av-split rev" data-acf="home_customers_section">
         <div className="av-wrap av-split-in">
           <div className="av-split-t">
             <Words as="h2" text={cu.title} className="av-display sm" accent={3} />
@@ -301,7 +301,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* RESULTS */}
-      <section className="av-ink av-results">
+      <section className="av-ink av-results" data-acf="home_results_section">
         <div className="av-wrap">
           <Words as="h2" text={tx(q(rsH, 'h2'))} className="av-display" accent={2} />
           <Rich html={inline(rsH)} className="av-lead light" />
@@ -311,7 +311,7 @@ export async function Home({ doc, gc }: { doc: any; gc: any }) {
       </section>
 
       {/* BLOG */}
-      <section className="av-blog">
+      <section className="av-blog" data-acf="home_blog_title">
         <div className="av-wrap">
           <div className="av-blog-h">
             <h2 className="av-display sm" data-reveal>{(() => { const t = String(a.home_blog_title ?? ''); const k = 'Future'; const i = t.indexOf(k); return i < 0 ? t : <>{t.slice(0, i)}<span className="av-purple">{k}</span>{t.slice(i + k.length)}</> })()}</h2>

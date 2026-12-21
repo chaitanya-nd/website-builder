@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { userCan } from '@/access/caps'
 import { costUsd, loadAi } from '@/lib/ai/config'
+import { resolveGeneratedImages } from '@/lib/ai/images'
 import { AiError, generate, parseJsonObject, type ChatTurn } from '@/lib/ai/provider'
 import { normalizeSections } from '@/lib/ai/blocks'
 import { autoLinkList, editableFields, getAtPath, mediaFor, pageSummary, setAtPath, sitePages } from '@/lib/ai/context'
@@ -110,11 +111,12 @@ export async function POST(req: Request) {
 
   try {
     const gen = await generate(provider, system, [ctxTurn, ack, ...turns])
-    const out = parseJsonObject(gen.text)
+    let out = parseJsonObject(gen.text)
+    try { out = await resolveGeneratedImages(out, { payload, providers: cfg.providers, chat: provider, warnings: [] }) } catch (e: any) { return NextResponse.json({ error: `I could not create the image: ${e.message}` }, { status: 502 }) }
     const warnings: string[] = []
     const pathSet = new Set(pages.map((p: any) => p.path))
     const ctx = { mediaIds: new Set<string>(media.map((m: any) => m.id)), links: { has: (p: string) => pathSet.has(p) && p !== path, site: SITE_URL }, warnings }
-    const wantsEdit = out.action === 'edit' && (Array.isArray(out.ops) || Array.isArray(out.fieldEdits) || typeof out.elementEdit?.html === 'string')
+    const wantsEdit = out.action === 'edit' && (Array.isArray(out.ops) || (selKind === 'template' && (typeof out.domEdit?.value === 'string' || Array.isArray(out.domEdits))) || Array.isArray(out.fieldEdits) || typeof out.elementEdit?.html === 'string')
     const action = wantsEdit ? 'edit' : ['append', 'replace'].includes(out.action) ? out.action : 'none'
     let sections = action === 'none' || action === 'edit' ? [] : normalizeSections(out.sections, ctx)
     const themeOk = (x: any) => x?.blockType === 'html' && selCss && String(x.css || '').includes(selCss)
@@ -129,6 +131,20 @@ export async function POST(req: Request) {
       if (h.length > 12000 || /<script|\son\w+\s*=|javascript:/i.test(h)) warnings.push('Skipped the change: unsafe HTML.')
       else if (!new RegExp(`^<${selTag}[\\s>/]`, 'i').test(h)) warnings.push(`Skipped the change: it must be one <${selTag}> element.`)
       else elementEdit = { html: h }
+    }
+    // A template part (image / text / link drawn by the page design): saved as a page-level override.
+    let domEdits: { css: string; attr: string; value: string }[] = []
+    if (selKind === 'template') {
+      const allowed = new Set<string>([selCss, ...(Array.isArray(sm?.targets) ? (sm.targets as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 40) : [])])
+      const raw: any[] = Array.isArray(out.domEdits) ? out.domEdits : out.domEdit && typeof out.domEdit === 'object' ? [{ ...out.domEdit, css: selCss }] : []
+      for (const e of raw.slice(0, 20)) {
+        const css = String(e?.css || selCss); const attr = String(e?.attr || ''); const v = typeof e?.value === 'string' ? e.value.trim() : ''
+        if (!allowed.has(css)) { warnings.push('Skipped a change outside the item you selected.'); continue }
+        if (!['src', 'alt', 'href', 'text'].includes(attr)) warnings.push('Skipped a change: unknown property.')
+        else if (v.length > 2000 || /^\s*(javascript|data|vbscript):/i.test(v)) warnings.push('Skipped a change: unsafe value.')
+        else if (attr === 'src' && !/^(https?:\/\/|\/)/.test(v)) warnings.push('Skipped a change: an image needs a web address or a media-library file.')
+        else domEdits.push({ css, attr, value: v })
+      }
     }
     // "edit": validate each op, then apply to the current sections. Untouched sections keep their ids.
     let ops: any[] = []
@@ -198,10 +214,10 @@ export async function POST(req: Request) {
       }
     }
     const reply = String(out.reply || '').slice(0, 1500) || (sections.length ? 'Here is a proposal.' : 'Done.')
-    const finalAction = action === 'edit' && !body.builder ? 'replace' : action === 'edit' && !ops.length && !fieldEdits.length && !elementEdit ? 'none' : action !== 'none' && !sections.length && action === 'append' ? 'none' : action
+    const finalAction = action === 'edit' && !body.builder ? 'replace' : action === 'edit' && !ops.length && !fieldEdits.length && !elementEdit && !domEdits.length ? 'none' : action !== 'none' && !sections.length && action === 'append' ? 'none' : action
     const session: any = await log({
       reply,
-      proposal: { action: finalAction, sections, ops, fieldEdits, elementEdit, seo, page },
+      proposal: { action: finalAction, sections, ops, fieldEdits, elementEdit, domEdits, seo, page },
       warnings,
       inputTokens: gen.inputTokens,
       outputTokens: gen.outputTokens,
@@ -209,8 +225,8 @@ export async function POST(req: Request) {
       model: gen.model,
     })
     // What the model said, re-sent as history on the next turn (keeps multi-turn edits coherent).
-    const history = JSON.stringify({ reply, action: finalAction, sections, ops, fieldEdits, elementEdit, seo, page })
-    return NextResponse.json({ sessionId: session.id, reply, action: finalAction, sections, ops, fieldEdits, elementEdit, result, seo, page, warnings, history })
+    const history = JSON.stringify({ reply, action: finalAction, sections, ops, fieldEdits, elementEdit, domEdits, seo, page })
+    return NextResponse.json({ sessionId: session.id, reply, action: finalAction, sections, ops, fieldEdits, elementEdit, domEdits, result, seo, page, warnings, history })
   } catch (e) {
     const err = e instanceof AiError ? e : new AiError('Something went wrong while generating.', 500)
     await log({ error: err.message }).catch(() => null)

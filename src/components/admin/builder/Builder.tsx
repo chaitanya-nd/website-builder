@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BUILDER_CSS } from './styles'
 import { GROUPS, META, PATTERNS, type Pattern } from './meta'
+import { SeoEditor } from './SeoEditor'
 
 /* Visual builder (WordPress / RWP style): inserter + layers (left), live preview (centre), inspector (right),
    and a chat assistant. Everything is saved as a draft through Payload's own REST API, so access control,
@@ -12,7 +13,7 @@ type FieldDesc = { relationTo?: string; hasMany?: boolean; templates?: string[];
 type BlockDesc = { slug: string; label: string; fields: FieldDesc[] }
 type Sec = Record<string, any> & { id: string; blockType: string }
 type Group = 'aiSections' | 'layout'
-type Proposal = { sessionId: string | number; action: string; sections: any[]; ops: any[]; fieldEdits?: { path: string; before: string; value: string }[]; structural?: boolean; undone?: boolean; result: Sec[] | null; seo: any; warnings: string[]; applied?: boolean }
+type Proposal = { sessionId: string | number; action: string; sections: any[]; ops: any[]; fieldEdits?: { path: string; before: string; value: string }[]; structural?: boolean; undone?: boolean; domUndo?: { prev: any[]; live: { css: string; attr: string; old: string | null; srcset?: string | null; sizes?: string | null }[] }; result: Sec[] | null; seo: any; warnings: string[]; applied?: boolean }
 type Msg = { role: 'user' | 'assistant'; text: string; history?: string; proposal?: Proposal; error?: boolean; inline?: boolean }
 type Lists = Record<Group, Sec[]>
 type PickFn = (cb: ((m: { id: string | number; url: string }) => void) | null) => void
@@ -258,6 +259,15 @@ export function Builder() {
   const setList = (next: Sec[], history = true) => commit({ ...listsRef.current, [group]: next }, { history })
   const all = [...lists.aiSections, ...lists.layout]
   const sel = all.find((s) => s.id === selected) || null
+  // deep link from the dashboard: /admin/builder?c=pages&id=1&block=<section id>
+  const wantBlock = useRef<string | null>(null)
+  useEffect(() => { wantBlock.current = new URLSearchParams(location.search).get('block') }, [])
+  useEffect(() => {
+    const w = wantBlock.current
+    if (!w || !all.some((s) => s.id === w)) return
+    wantBlock.current = null
+    setGroup(lists.layout.some((s) => s.id === w) ? 'layout' : 'aiSections'); setSelected(w); setInspTab('content')
+  }, [all.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const selGroup: Group | null = sel ? (lists.aiSections.some((s) => s.id === sel.id) ? 'aiSections' : 'layout') : null
   const selIdx = sel && selGroup === group ? list.findIndex((s) => s.id === sel.id) : -1
 
@@ -431,8 +441,17 @@ export function Builder() {
   useEffect(() => { if (!target) return; try { const v = sessionStorage.getItem(msgKey); if (v) setMsgs(JSON.parse(v)) } catch { /* ignore */ } }, [target, msgKey])
   useEffect(() => { try { if (msgs.length) sessionStorage.setItem(msgKey, JSON.stringify(msgs.slice(-30))) } catch { /* ignore */ } }, [msgs, msgKey])
 
+  // 'work' while the assistant edits the selected element, 'done' for a moment after it changed something
+  const [fxDone, setFxDone] = useState(false)
+  const wasBusy = useRef(false)
   const [inlNote, setInlNote] = useState<{ text: string; idx: number; changed: boolean; error?: boolean } | null>(null)
   useEffect(() => { setInlNote(null) }, [selected, pick])
+  useEffect(() => {
+    if (busy) { wasBusy.current = true; setFxDone(false); return }
+    if (!wasBusy.current) return
+    wasBusy.current = false; setFxDone(true)
+    const t = setTimeout(() => setFxDone(false), 1200); return () => clearTimeout(t)
+  }, [busy])
   const send = async (text: string, scope: 'page' | 'selection' = 'page', inline = false) => {
     const t = text.trim(); if (!t || busy) return
     if (timer.current) { clearTimeout(timer.current); await flush() }
@@ -456,8 +475,11 @@ export function Builder() {
           selectionMeta = { kind: 'field', path: pick.path.join('.') }
         } else if (pick) {
           const live = frame.current?.contentDocument ? resolveLoc(frame.current.contentDocument, pick.loc) : null
-          selection = `A <${pick.tag}> that belongs to the site theme (header, footer or menu), shown as ${JSON.stringify(pick.text.slice(0, 200))}. Its HTML: ${(live?.outerHTML || '').slice(0, 1500)}`
-          selectionMeta = { kind: 'template', css: pick.css || pick.tag, tag: pick.tag }
+          // every image / link / text inside the picked element, each with its own selector, so one request can change several of them
+          const parts = live ? [live, ...Array.from(live.querySelectorAll('img,a,h1,h2,h3,h4,h5,h6,p,button,li'))].slice(0, 30) : []
+          const targets = parts.map((el) => ({ css: cssPathOf(el), tag: el.tagName.toLowerCase(), src: el.tagName === 'IMG' ? (el as HTMLImageElement).getAttribute('src') || '' : undefined, alt: el.tagName === 'IMG' ? (el as HTMLImageElement).alt : undefined, href: el.tagName === 'A' ? el.getAttribute('href') || '' : undefined, text: el.tagName === 'IMG' ? undefined : (el.textContent || '').trim().slice(0, 80) }))
+          selection = `A <${pick.tag}> drawn by the page design or the site theme, shown as ${JSON.stringify(pick.text.slice(0, 200))}. Its HTML: ${(live?.outerHTML || '').slice(0, 1500)}\nPARTS you may change with "domEdits" (use these exact css values): ${JSON.stringify(targets)}`
+          selectionMeta = { kind: 'template', css: pick.css || pick.tag, tag: pick.tag, targets: targets.map((t) => t.css) }
         }
       }
       const d = await api('/api/av/ai/chat', { method: 'POST', body: JSON.stringify({ collection: c, id, builder: true, selected: scope === 'selection' && sel && selGroup === 'aiSections' ? sel.id : undefined, selection, selectionMeta, messages }) })
@@ -468,8 +490,26 @@ export function Builder() {
         const rep = parseFrag(d.elementEdit.html).body.firstElementChild
         if (node && rep) { node.replaceWith(rep); d.fieldEdits = [...(d.fieldEdits || []), { path: pick.path.join('.'), before: fieldHtml, value: fr.body.innerHTML }]; d.action = 'edit' }
       }
+      let domUndo: Proposal['domUndo']
+      // A change to a designed-template part: saved as a page override and shown in the preview straight away.
+      if (Array.isArray(d.domEdits) && d.domEdits.length && pick && pick.css && !pick.path) {
+        let list: any[] = Array.isArray(doc?.domEdits) ? doc.domEdits : []
+        const fd = frame.current?.contentDocument
+        domUndo = { prev: list, live: [] }
+        for (const { css, attr, value } of d.domEdits as { css: string; attr: string; value: string }[]) {
+          list = [...list.filter((x) => !(x.css === css && x.attr === attr)), { css, attr, value }]
+          let el: HTMLElement | null = null; try { el = fd?.querySelector(css) as HTMLElement | null } catch { /* bad selector */ }
+          if (!el || (attr === 'src' && el.tagName !== 'IMG')) continue
+          domUndo.live.push({ css, attr, old: attr === 'text' ? el.innerHTML : el.getAttribute(attr), srcset: el.getAttribute('srcset'), sizes: el.getAttribute('sizes') })
+          if (attr === 'text') el.textContent = value
+          else if (attr === 'src') { const im = el as HTMLImageElement; im.removeAttribute('srcset'); im.removeAttribute('sizes'); im.src = value }
+          else el.setAttribute(attr, value)
+        }
+        editDoc({ domEdits: list }, true)
+        d.action = 'edit'
+      }
       const has = d.action !== 'none' || d.seo
-      const prop: Proposal | undefined = has ? { sessionId: d.sessionId, action: d.action, sections: d.sections || [], ops: d.ops || [], fieldEdits: d.fieldEdits || [], result: d.result, seo: d.seo, warnings: d.warnings || [] } : undefined
+      const prop: Proposal | undefined = has ? { sessionId: d.sessionId, action: d.action, sections: d.sections || [], ops: d.ops || [], fieldEdits: d.fieldEdits || [], domUndo, result: d.result, seo: d.seo, warnings: d.warnings || [] } : undefined
       if (prop) { prop.structural = applyData(prop); prop.applied = true }
       setMsgs([...next, { role: 'assistant', text: d.reply, history: d.history, proposal: prop, inline }])
       if (inline) setInlNote({ text: d.reply, idx: next.length, changed: !!prop && prop.action !== 'none' })
@@ -505,6 +545,17 @@ export function Builder() {
   const undoProposal = (i: number) => {
     const p = msgs[i]?.proposal; if (!p || !p.applied || p.undone) return
     if (p.structural) undo()
+    if (p.domUndo) {
+      const fd = frame.current?.contentDocument
+      for (const o of p.domUndo.live) {
+        let el: HTMLElement | null = null; try { el = fd?.querySelector(o.css) as HTMLElement | null } catch { /* gone */ }
+        if (!el) continue
+        if (o.attr === 'text') { el.innerHTML = o.old ?? ''; continue }
+        if (o.old === null) el.removeAttribute(o.attr); else el.setAttribute(o.attr, o.old)
+        if (o.attr === 'src') { if (o.srcset != null) el.setAttribute('srcset', o.srcset); if (o.sizes != null) el.setAttribute('sizes', o.sizes) }
+      }
+      editDoc({ domEdits: p.domUndo.prev }, true)
+    }
     if (p.fieldEdits?.length) {
       let root: any = { title: doc?.title, excerpt: doc?.excerpt, acf: doc?.acf }
       for (const fe of p.fieldEdits) { root = setInP(root, fe.path.split('.').map((k) => (/^\d+$/.test(k) ? Number(k) : k)), fe.before); patchText(fe.value, fe.before) }
@@ -703,13 +754,13 @@ export function Builder() {
           <div className="wb-frame" data-narrow={device !== 'desktop' ? '' : undefined} style={{ width: DEVICES[device].w }}>
             <iframe ref={frame} src={previewPath} title="Preview" onLoad={wire} />
             {rects.hover && rects.hoverId && (() => { const hb = all.find((x) => x.id === rects.hoverId); return hb ? <div className="wb-ov wb-ov-hover" style={rects.hover}><span className="wb-ov-tag">{icon(hb.blockType)} {label(hb.blockType)}</span></div> : null })()}
-            {rects.pick && pick && !sel && <div className="wb-ov wb-ov-sel" style={rects.pick}><span className="wb-ov-tag">{pick.path ? `${pick.label} · ${String(pick.path[pick.path.length - 1])}` : `${pick.tag} (site template)`}</span></div>}
+            {rects.pick && pick && !sel && <div className={`wb-ov wb-ov-sel ${busy ? 'working' : fxDone ? 'done' : ''}`} style={rects.pick}><span className="wb-ov-tag">{pick.path ? `${pick.label} · ${String(pick.path[pick.path.length - 1])}` : `${pick.tag} (site template)`}</span></div>}
             {aiStatus?.available && (sel || pick) && (sel ? rects.sel : rects.pick) && (
               <InlineAsk key={`${selected || ''}${pick?.loc.join('.') || ''}`} rect={(sel ? rects.sel : rects.pick)!} frameH={frame.current?.clientHeight || 700} frameW={frame.current?.clientWidth || 900}
                 busy={busy} note={inlNote} onSend={(t) => send(t, 'selection', true)} onUndo={() => inlNote && undoProposal(inlNote.idx)} undone={!!(inlNote && msgs[inlNote.idx]?.proposal?.undone)} onClose={() => { setSelected(null); setPick(null) }} />
             )}
             {rects.sel && sel && (
-              <div className="wb-ov wb-ov-sel" style={rects.sel}>
+              <div className={`wb-ov wb-ov-sel ${busy ? 'working' : fxDone ? 'done' : ''}`} style={rects.sel}>
                 <div className="wb-ov-bar" style={{ top: rects.sel.top < 36 ? 4 : -34 }}>
                   <span className="wb-ov-name">{icon(sel.blockType)} {label(sel.blockType)}</span>
                   <button title="Move up" disabled={selIdx <= 0} onClick={() => move(sel.id, -1)}>↑</button>
@@ -886,7 +937,7 @@ function ChatDock({ status, msgs, busy, selected, onClearSelected, onSend, onUnd
 
 /* ---------------- fields ---------------- */
 
-function FieldsForm({ fields, value, onChange, pick }: { fields: FieldDesc[]; value: Record<string, any>; onChange: (patch: Record<string, any>) => void; pick: PickFn }) {
+export function FieldsForm({ fields, value, onChange, pick }: { fields: FieldDesc[]; value: Record<string, any>; onChange: (patch: Record<string, any>) => void; pick: PickFn }) {
   return <>{fields.map((f) => <FieldRow key={f.name} f={f} v={value?.[f.name]} set={(nv) => onChange({ [f.name]: nv })} pick={pick} />)}</>
 }
 
@@ -909,7 +960,8 @@ function FieldRow({ f, v, set, pick }: { f: FieldDesc; v: any; set: (v: any) => 
     case 'code': return <div className="wb-f">{label}<textarea rows={10} className="wb-code" spellCheck={false} value={v ?? ''} onChange={(e) => set(e.target.value)} />{help}</div>
     case 'number': return <div className="wb-f">{label}<input type="number" value={v ?? ''} onChange={(e) => set(e.target.value === '' ? undefined : Number(e.target.value))} />{help}</div>
     case 'checkbox': return <div className="wb-f"><label className="wb-check"><input type="checkbox" checked={!!v} onChange={(e) => set(e.target.checked)} /> {f.label}</label></div>
-    case 'select': return <div className="wb-f">{label}<select value={v ?? ''} onChange={(e) => set(e.target.value || undefined)}><option value="">{f.defaultValue === undefined ? 'Default' : ''}</option>{(f.options || []).map((o) => <option key={o} value={o}>{f.optionLabels?.[o] ?? o}</option>)}</select>{help}</div>
+    case 'select': if ((f as any).hasMany) return <div className="wb-f">{label}<select multiple size={Math.min(8, (f.options || []).length || 3)} value={Array.isArray(v) ? v : []} onChange={(e) => set(Array.from(e.target.selectedOptions).map((o) => o.value))}>{(f.options || []).map((o) => <option key={o} value={o}>{f.optionLabels?.[o] ?? o}</option>)}</select><small className="wb-muted">Hold Ctrl (or ⌘) to pick several.</small>{help}</div>
+      return <div className="wb-f">{label}<select value={v ?? ''} onChange={(e) => set(e.target.value || undefined)}><option value="">{f.defaultValue === undefined ? 'Default' : ''}</option>{(f.options || []).map((o) => <option key={o} value={o}>{f.optionLabels?.[o] ?? o}</option>)}</select>{help}</div>
     case 'date': return <div className="wb-f">{label}<input type="datetime-local" value={toLocal(v)} onChange={(e) => set(e.target.value ? new Date(e.target.value).toISOString() : null)} />{help}</div>
     case 'link': {
       const l = v || { type: 'custom', url: '', label: '' }
@@ -951,19 +1003,30 @@ function FieldRow({ f, v, set, pick }: { f: FieldDesc; v: any; set: (v: any) => 
   }
 }
 
-function MediaPicker({ onPick, onClose }: { onPick: (m: { id: string | number; url: string }) => void; onClose: () => void }) {
+export function MediaPicker({ onPick, onClose }: { onPick: (m: { id: string | number; url: string }) => void; onClose: () => void }) {
   const [q, setQ] = useState('')
   const [docs, setDocs] = useState<any[]>([])
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [nonce, setNonce] = useState(0)
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+  const [more, setMore] = useState(false)
+  const loadingMore = useRef(false)
   useEffect(() => {
     const t = setTimeout(() => {
       const w = `where[mimeType][contains]=image${q ? `&where[or][0][alt][like]=${encodeURIComponent(q)}&where[or][1][filename][like]=${encodeURIComponent(q)}` : ''}`
-      api(`/api/media?limit=36&depth=0&sort=-createdAt&${w}`).then((d) => setDocs(d.docs || [])).catch(() => setDocs([]))
+      setPage(1)
+      api(`/api/media?limit=60&page=1&depth=0&sort=-createdAt&${w}`).then((d) => { setDocs(d.docs || []); setTotal(d.totalDocs || 0); setMore(!!d.hasNextPage) }).catch(() => setDocs([]))
     }, 250)
     return () => clearTimeout(t)
   }, [q, nonce])
+  const loadMore = () => {
+    if (!more || loadingMore.current) return
+    loadingMore.current = true
+    const w = `where[mimeType][contains]=image${q ? `&where[or][0][alt][like]=${encodeURIComponent(q)}&where[or][1][filename][like]=${encodeURIComponent(q)}` : ''}`
+    api(`/api/media?limit=60&page=${page + 1}&depth=0&sort=-createdAt&${w}`).then((d) => { setDocs((o) => [...o, ...(d.docs || [])]); setPage(page + 1); setMore(!!d.hasNextPage) }).catch(() => {}).finally(() => { loadingMore.current = false })
+  }
   const upload = async (file: File | undefined) => {
     if (!file) return
     setBusy(true); setErr('')
@@ -980,7 +1043,7 @@ function MediaPicker({ onPick, onClose }: { onPick: (m: { id: string | number; u
   }
   return (
     <div className="wb-modal" onClick={onClose}>
-      <div className="wb-modal-box" onClick={(e) => e.stopPropagation()}>
+      <div className="wb-modal-box" onClick={(e) => e.stopPropagation()} onScroll={(e) => { const t = e.currentTarget; if (t.scrollTop + t.clientHeight > t.scrollHeight - 300) loadMore() }}>
         <div className="wb-row">
           <input autoFocus placeholder="Search the media library…" value={q} onChange={(e) => setQ(e.target.value)} />
           <label className="wb-btn wb-primary" style={{ whiteSpace: 'nowrap', cursor: 'pointer' }}>{busy ? 'Uploading…' : '⬆ Upload'}<input type="file" accept="image/*" hidden disabled={busy} onChange={(e) => upload(e.target.files?.[0])} /></label>
@@ -988,6 +1051,7 @@ function MediaPicker({ onPick, onClose }: { onPick: (m: { id: string | number; u
         </div>
         {err && <p className="wb-warn">{err}</p>}
         <div className="wb-media">{docs.map((m) => <button key={m.id} onClick={() => onPick({ id: m.id, url: m.url })} title={m.alt || m.filename}><img src={m.sizes?.thumbnail?.url || m.thumbnailURL || m.url || m.externalUrl} alt={m.alt || ''} loading="lazy" /></button>)}{docs.length === 0 && <p className="wb-muted">No images found. Upload one.</p>}</div>
+        {docs.length > 0 && <p className="wb-muted" style={{ textAlign: 'center', margin: '10px 0 2px' }}>Showing {docs.length.toLocaleString()} of {total.toLocaleString()} images{more && <> · <button className="wb-btn" onClick={loadMore}>Load more</button></>}</p>}
       </div>
     </div>
   )
@@ -1063,9 +1127,7 @@ function PagePanel({ bodyHtml, doc, c, id, defs, hasBody, revCount, edit, pick, 
       {rest.length > 0 && <details open className="wb-box"><summary>{kind} attributes</summary><FieldsForm fields={rest} value={doc} onChange={edit} pick={pick} /></details>}
 
       <details className="wb-box"><summary>SEO</summary>
-        <div className="wb-f"><label className="wb-lab">SEO title</label><input value={doc.meta?.title ?? ''} placeholder={doc.title} onChange={(e) => edit({ meta: { title: e.target.value } })} /></div>
-        <div className="wb-f"><label className="wb-lab">Meta description</label><textarea rows={3} value={doc.meta?.description ?? ''} onChange={(e) => edit({ meta: { description: e.target.value } })} /><small className="wb-muted">{(doc.meta?.description ?? '').length}/160</small></div>
-        <div className="wb-f"><label className="wb-lab">Focus keyword</label><input value={doc.meta?.focusKeyword ?? ''} onChange={(e) => edit({ meta: { focusKeyword: e.target.value } })} /></div>
+        <SeoEditor doc={doc} collection={c} meta={doc.meta} onMeta={(p) => edit({ meta: { ...(doc.meta || {}), ...p } })} html={String(doc.contentHtml || bodyHtml || '')} pick={pick} FieldsForm={FieldsForm as any} />
       </details>
 
       {acfFields.length > 0 && (
@@ -1164,6 +1226,18 @@ function ElementPanel({ pick, doc, c, id, edit, live, pickMedia, close }: { pick
   const store = (v: any, pt?: { before: string; after: string }, liveDone?: boolean) => { if (!pick.path) return; const nb = setInP(root, pick.path, v); edit({ [pick.path[0]!]: nb[pick.path[0]!] }, pt, liveDone) }
   const set = (v: any) => store(v, pick.kind === 'text' && typeof v === 'string' && typeof val === 'string' ? { before: val, after: v } : undefined)
   const name = pick.path ? pick.path.filter((x) => typeof x === 'string').join(' › ') : ''
+  // Parts of a designed template (images, headings, links drawn by the site design) are changed with page-level overrides.
+  const cssSel = pick.css || ''
+  const liveEl0 = (() => { let r: HTMLElement | null = null; live((el) => { r = el }); return r as HTMLElement | null })()
+  const canOverride = c === 'pages' && !!cssSel
+  const domList: { css: string; attr: string; value: string }[] = Array.isArray(doc?.domEdits) ? doc.domEdits : []
+  const domVal = (attr: string) => domList.find((x) => x.css === cssSel && x.attr === attr)?.value
+  const setDom = (attr: string, value: string, liveFn: (el: HTMLElement) => void) => {
+    edit({ domEdits: [...domList.filter((x) => !(x.css === cssSel && x.attr === attr)), { css: cssSel, attr, value }] }, undefined, true)
+    live(liveFn)
+  }
+  const clearDom = () => edit({ domEdits: domList.filter((x) => x.css !== cssSel) })
+  const liveSrc = (u: string) => (el: HTMLElement) => { const im = el as HTMLImageElement; im.removeAttribute('srcset'); im.removeAttribute('sizes'); im.src = u }
   const isHtml = pick.kind === 'html' && typeof val === 'string' && !whole
   // The clicked element inside its HTML field: edit it, write the field back.
   const frag = isHtml ? parseFrag(val as string) : null
@@ -1253,9 +1327,32 @@ function ElementPanel({ pick, doc, c, id, edit, live, pickMedia, close }: { pick
             <p className="wb-muted">Tip: double-click text in the preview to type directly.</p>
           </>
         ) : (
+          canOverride && ['img', 'a', 'button', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'li', 'strong', 'em'].includes(pick.tag) ? (
+            <>
+              <p className="wb-muted" style={{ margin: '0 0 10px' }}>This part is drawn by the page design. Changes you make here are saved on this page and shown on the live site.</p>
+              {pick.tag === 'img' && (
+                <div className="wb-f"><label className="wb-lab">Image</label>
+                  {(domVal('src') || (liveEl0 as HTMLImageElement | null)?.src) && <img className="wb-thumb" src={domVal('src') || (liveEl0 as HTMLImageElement | null)?.src || ''} alt="" />}
+                  <div className="wb-row"><button className="wb-btn wb-primary" onClick={() => pickMedia((m) => setDom('src', m.url, liveSrc(m.url)))}>Replace from media library…</button></div>
+                  <label className="wb-lab" style={{ marginTop: 8 }}>Image address (URL)</label>
+                  <input value={domVal('src') ?? ''} placeholder="Choose from the library or paste a URL" onChange={(e) => setDom('src', e.target.value, liveSrc(e.target.value))} />
+                  <label className="wb-lab" style={{ marginTop: 8 }}>Alternative text</label>
+                  <input value={domVal('alt') ?? (liveEl0 as HTMLImageElement | null)?.alt ?? ''} onChange={(e) => setDom('alt', e.target.value, (el) => el.setAttribute('alt', e.target.value))} />
+                </div>
+              )}
+              {pick.tag !== 'img' && (
+                <div className="wb-f"><label className="wb-lab">Text</label>
+                  <textarea rows={4} value={domVal('text') ?? pick.text} onChange={(e) => setDom('text', e.target.value, (el) => { el.textContent = e.target.value })} />
+                  <small className="wb-muted">Replaces the whole text of this element (formatting inside it is removed).</small></div>
+              )}
+              {pick.tag === 'a' && <div className="wb-f"><label className="wb-lab">Link address</label><input value={domVal('href') ?? (liveEl0 as HTMLAnchorElement | null)?.getAttribute('href') ?? ''} onChange={(e) => setDom('href', e.target.value, (el) => el.setAttribute('href', e.target.value))} /></div>}
+              {domList.some((x) => x.css === cssSel) && <button className="wb-btn" onClick={clearDom}>Undo my changes to this part</button>}
+            </>
+          ) : (
           <div className="wb-note"><b>Site template part</b>
             <p>{pick.text ? `“${pick.text}”` : `A <${pick.tag}> element.`}</p>
             <p className="wb-muted">This comes from the site theme or dynamic data (menus, header, footer, post lists), not from this {c === 'pages' ? 'page' : 'post'}’s own content. Header, footer and contact details are edited under <a href="/admin/globals" target="_blank" rel="noreferrer">Globals</a>; the main text under <b>Content</b> on the Page tab, or in the <a href={`/admin/collections/${c}/${id}?classic=1`}>classic editor</a>.</p></div>
+          )
         )}
       </div>
     </>
@@ -1264,13 +1361,16 @@ function ElementPanel({ pick, doc, c, id, edit, live, pickMedia, close }: { pick
 
 
 /** The small "Ask for changes…" bar that sits under the selected element (no chat history; works on that element only). */
+const STEPS = ['Reading this element', 'Thinking about the change', 'Writing the update', 'Applying it to the page']
 function InlineAsk({ rect, frameH, frameW, busy, note, onSend, onUndo, undone, onClose }: { rect: { top: number; left: number; width: number; height: number }; frameH: number; frameW: number; busy: boolean; note: { text: string; changed: boolean; error?: boolean } | null; onSend: (t: string) => void; onUndo: () => void; undone: boolean; onClose: () => void }) {
   const [v, setV] = useState('')
-  const W = Math.min(290, frameW - 16)
-  const total = W + 42
+  const [step, setStep] = useState(0)
+  useEffect(() => { if (!busy) { setStep(0); return } const t = setInterval(() => setStep((n) => n + 1), 1800); return () => clearInterval(t) }, [busy])
+  const W = Math.min(480, frameW - 16 - 44)
+  const total = W + 48
   // centred under the selected element
   const left = Math.max(8, Math.min(rect.left + rect.width / 2 - total / 2, frameW - total - 8))
-  const room = (note ? 96 : 48)
+  const room = (note ? 150 : 60)
   const below = rect.top + rect.height + 12
   const fitsBelow = below + room <= frameH
   const fitsAbove = rect.top - room - 8 >= 0
@@ -1281,10 +1381,12 @@ function InlineAsk({ rect, frameH, frameW, busy, note, onSend, onUndo, undone, o
   return (
     <div className={`wb-inl ${up ? 'up' : ''}`} style={{ top, left, width: total, minHeight: room, justifyContent: up ? 'flex-end' : undefined }} onClick={(e) => e.stopPropagation()}>
       <div className="wb-inl-row">
-        <div className="wb-inl-pill" style={{ width: W }}>
+        <div className={`wb-inl-pill ${busy ? 'busy' : ''}`} style={{ width: W }}>
           <span className="wb-inl-av">{busy ? <i className="wb-spin">✻</i> : '✦'}</span>
-          <input value={v} disabled={busy} placeholder={busy ? 'Working on it…' : 'Ask for changes…'} onChange={(e) => setV(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); go() } else if (e.key === 'Escape') onClose() }} />
+          {busy
+            ? <span className="wb-inl-status">{STEPS[step % STEPS.length]}<span className="wb-dots"><i /><i /><i /></span></span>
+            : <input value={v} placeholder="Ask for changes…" onChange={(e) => setV(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); go() } else if (e.key === 'Escape') onClose() }} />}
           <button className="wb-inl-send" disabled={busy || !v.trim()} onClick={go} title="Send">↑</button>
         </div>
         <button className="wb-inl-x" onClick={onClose} title="Close (Esc)">✕</button>

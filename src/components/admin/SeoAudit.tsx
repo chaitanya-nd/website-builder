@@ -1,6 +1,5 @@
 import type { AdminViewServerProps } from 'payload'
-import { DefaultTemplate } from '@payloadcms/next/templates'
-import { Gutter } from '@payloadcms/ui'
+import { ToolView } from './ToolView'
 import Link from 'next/link'
 
 const COLLECTIONS = ['pages', 'posts', 'guides', 'cases', 'updates', 'reviews'] as const
@@ -48,17 +47,7 @@ export async function SeoAudit(props: AdminViewServerProps) {
   const errors = rows.reduce((n, r) => n + r.issues.filter((i) => i.level === 'error').length, 0)
 
   return (
-    <DefaultTemplate
-      i18n={req.i18n}
-      locale={initPageResult.locale}
-      params={params}
-      payload={payload}
-      permissions={initPageResult.permissions}
-      searchParams={searchParams}
-      user={req.user || undefined}
-      visibleEntities={initPageResult.visibleEntities}
-    >
-      <Gutter>
+    <ToolView props={props}>
         <h1>SEO audit</h1>
         <p>
           {rows.length} published documents need attention · {errors} errors. Only published content is checked.
@@ -98,7 +87,6 @@ export async function SeoAudit(props: AdminViewServerProps) {
             )}
           </tbody>
         </table>
-      </Gutter>
-    </DefaultTemplate>
+    </ToolView>
   )
 }

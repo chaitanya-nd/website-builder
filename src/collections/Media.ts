@@ -57,7 +57,9 @@ export const Media: CollectionConfig = {
       // Not "required" in the form: an empty alt is filled from the file name on save (hook above).
       admin: { description: 'Alt text — required for SEO and accessibility. Filled from the file name if left empty.' },
     },
+    { name: 'title', type: 'text', admin: { description: 'Shown as the tooltip when a visitor hovers the image.' } },
     { name: 'caption', type: 'text' },
+    { name: 'description', type: 'textarea' },
     { name: 'folder', type: 'relationship', relationTo: 'media-folders', label: 'Folder', index: true, admin: { position: 'sidebar' } },
     { name: 'externalUrl', type: 'text', admin: { readOnly: true, position: 'sidebar', description: 'Remote file this record points at (WordPress import).' } },
   ],

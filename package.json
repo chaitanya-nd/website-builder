@@ -27,6 +27,7 @@
     "check:featured-images": "tsx --env-file=.env scripts/check-featured-images.ts",
     "check:indexing": "tsx scripts/check-indexing.ts",
     "import:media": "tsx --env-file=.env scripts/import-media.ts",
+    "import:local-media": "tsx --env-file=.env scripts/import-local-media.ts",
     "migrate": "payload migrate",
     "migrate:create": "payload migrate:create",
     "migrate:status": "payload migrate:status",

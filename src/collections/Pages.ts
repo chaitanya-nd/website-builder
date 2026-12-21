@@ -33,6 +33,7 @@ export const Pages = contentCollection({
           description: 'Sections built with the AI assistant (or by hand). They appear below the template content. Drag to reorder.',
           fields: [
             { name: 'aiSections', type: 'blocks', blocks: pageBlocks, labels: { singular: 'AI section', plural: 'AI sections' } },
+            { name: 'domEdits', type: 'json', label: 'Template overrides', admin: { description: 'Image / text / link changes made in the page builder to parts of the designed template.' } },
           ],
         },
         {

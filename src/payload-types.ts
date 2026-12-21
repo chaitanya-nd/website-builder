@@ -886,6 +886,18 @@ export interface Page {
       )[]
     | null;
   /**
+   * Image / text / link changes made in the page builder to parts of the designed template.
+   */
+  domEdits?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
    * WordPress page template this page used.
    */
   legacyTemplate?: string | null;
@@ -1137,7 +1149,12 @@ export interface Media {
    * Alt text — required for SEO and accessibility. Filled from the file name if left empty.
    */
   alt?: string | null;
+  /**
+   * Shown as the tooltip when a visitor hovers the image.
+   */
+  title?: string | null;
   caption?: string | null;
+  description?: string | null;
   folder?: (number | null) | MediaFolder;
   /**
    * Remote file this record points at (WordPress import).
@@ -4678,6 +4695,7 @@ export interface PagesSelect<T extends boolean = true> {
         contactForm?: T | ContactFormBlockSelect<T>;
         html?: T | HtmlBlockSelect<T>;
       };
+  domEdits?: T;
   legacyTemplate?: T;
   legacyFields?: T;
   template?: T;
@@ -6252,7 +6270,9 @@ export interface SectionCategoriesSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  title?: T;
   caption?: T;
+  description?: T;
   folder?: T;
   externalUrl?: T;
   updatedAt?: T;

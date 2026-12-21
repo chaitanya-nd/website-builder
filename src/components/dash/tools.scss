@@ -1,0 +1,21 @@
+// The existing tool screens (SEO audit, backups, roles…) were styled for the old dark admin.
+// Their rules are scoped under .d-tools (html/body/:root rules and the old nav/bar become inert) and re-coloured light.
+.d-tools {
+  @import '../../app/(payload)/custom';
+}
+.d-tools {
+  --av-bg: #f4f5f7; --av-surface: #fff; --av-raise: #f6f7f9; --av-hover: #eef0f3;
+  --av-line: #e3e5e9; --av-line2: #eef0f3; --av-text: #1b1f27; --av-mute: #667085; --av-dim: #8a93a5;
+  --av-a: #3858e9; --av-a2: #2145e6; --av-a-soft: rgba(56,88,233,.1); --av-ok: #12805c; --av-warn: #b7791f; --av-err: #c0392b;
+  --av-grad: #3858e9; --av-strong: #000; --av-input: #fff; --av-code: #f1f2f5; --av-link: #3858e9; --av-line3: #d3d6dc; --av-warn-t: #8a5a00; --av-sub: #475467;
+  --av-glass: #fff; --av-overlay: rgba(20,23,31,.5); --av-shadow: rgba(20,23,31,.18); --av-r: 12px;
+  --theme-bg: #f4f5f7; --theme-text: #1b1f27; --theme-input-bg: #fff;
+  --theme-elevation-0: #fff; --theme-elevation-50: #f7f8fa; --theme-elevation-100: #f1f2f5; --theme-elevation-150: #e3e5e9; --theme-elevation-200: #d3d6dc; --theme-elevation-300: #bfc4cf; --theme-elevation-400: #8a93a5; --theme-elevation-500: #667085; --theme-elevation-600: #475467; --theme-elevation-700: #344054; --theme-elevation-800: #1b1f27; --theme-elevation-900: #101828; --theme-elevation-1000: #000;
+  --theme-success-500: #12805c; --theme-error-500: #c0392b; --theme-warning-500: #b7791f;
+  --font-body: inherit; --base: 20px; --style-radius-s: 8px; --style-radius-m: 10px; --style-radius-l: 14px;
+  color: var(--av-text);
+}
+html body .d-tools .wp-btn.primary, html body .d-tools .wp-btn.primary:hover, html body .d-tools button.primary {
+  background: linear-gradient(135deg, #6a6cf6, #4f46e5) !important; border: 0 !important; color: #fff !important; border-radius: 10px !important; box-shadow: 0 6px 14px #4f46e540 !important;
+}
+html body .d-tools .wp-btn { border-radius: 10px !important; }

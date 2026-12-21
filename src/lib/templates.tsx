@@ -24,6 +24,7 @@ import { BlogIndex } from '@/components/theme/pages/BlogIndex'
 import { CategoryPage } from '@/components/theme/pages/CategoryPage'
 import { ContactPage } from '@/components/theme/pages/ContactPage'
 import { DefaultPage } from '@/components/theme/pages/DefaultPage'
+import { DomEdits } from '@/components/theme/DomEdits'
 import { Home as FrontPage } from '@/ui/pages/Home'
 import { PricingPage } from '@/components/theme/pages/PricingPage'
 import { findMany, getGlobalContent, getSettings, isDraft } from '@/lib/data'
@@ -62,6 +63,7 @@ export async function PageTemplate({ doc, crumbs, page, basePath }: { doc: any; 
     <>
       {draft && <LivePreview />}
       <CustomSchema html={doc.meta?.customSchema} />
+      <DomEdits edits={doc.domEdits} />
       {themedNode && <BodyClass classes={pageBodyClass(doc.template)} />}
       {themedNode}
       {themedNode && Array.isArray(doc.aiSections) && doc.aiSections.length > 0 && (

@@ -36,7 +36,7 @@ function describe(fields: Field[]): FieldDesc[] {
     if (isLink(f)) out.push({ ...base, type: 'link' })
     else if (f.type === 'array') out.push({ ...base, type: 'array', maxRows: f.maxRows, fields: describe(f.fields) })
     else if (f.type === 'group') out.push({ ...base, type: 'group', fields: describe(f.fields) })
-    else if (f.type === 'select' || f.type === 'radio') out.push({ ...base, type: 'select', options: opts(f), optionLabels: Object.fromEntries((f.options || []).filter((o: any) => typeof o !== 'string').map((o: any) => [o.value, typeof o.label === 'string' ? o.label : o.value])) })
+    else if (f.type === 'select' || f.type === 'radio') out.push({ ...base, type: 'select', hasMany: !!f.hasMany, options: opts(f), optionLabels: Object.fromEntries((f.options || []).filter((o: any) => typeof o !== 'string').map((o: any) => [o.value, typeof o.label === 'string' ? o.label : o.value])) })
     else if (f.type === 'upload') out.push({ ...base, type: 'upload' })
     else if (f.type === 'relationship' && typeof f.relationTo === 'string') out.push({ ...base, type: 'relationship', relationTo: f.relationTo, hasMany: !!f.hasMany })
     else if (f.type === 'date') out.push({ ...base, type: 'date' })
@@ -55,7 +55,7 @@ export function blockSchema(): BlockDesc[] {
   }))
 }
 
-const SKIP = new Set(['title', 'slug', 'contentHtml', 'content', 'layout', 'aiSections', 'meta', 'publishedAt', 'modifiedAt', 'seoScore', 'internalLinks', 'externalLinks', 'incomingLinks', 'links', 'legacyFields', 'legacyTemplate', 'deletedAt', '_status', 'primaryCategory', 'breadcrumbs'])
+const SKIP = new Set(['title', 'slug', 'contentHtml', 'content', 'layout', 'aiSections', 'domEdits', 'meta', 'publishedAt', 'modifiedAt', 'seoScore', 'internalLinks', 'externalLinks', 'incomingLinks', 'links', 'legacyFields', 'legacyTemplate', 'deletedAt', '_status', 'primaryCategory', 'breadcrumbs'])
 const KEEP_HIDDEN = new Set(['visibility', 'postPassword', 'sticky'])
 const hiddenField = (f: any) => f.admin?.hidden === true || (typeof f.admin?.components?.Field === 'string' && f.admin.components.Field.includes('wp/Hidden'))
 
@@ -71,4 +71,11 @@ export function docFields(fields: Field[]): FieldDesc[] {
     acf.fields = acf.fields.map((f) => ({ ...f, templates: tpl.get(f.name) }))
   }
   return out
+}
+
+const ALL_SKIP = new Set(['totpEnabled', 'totpSecret', 'totpPending', 'totpBackupCodes', 'verifyToken', 'passwordResetToken', 'id', 'createdAt', 'updatedAt', 'deletedAt', '_status', 'breadcrumbs', 'sizes', 'focalX', 'focalY', 'thumbnailURL', 'filename', 'mimeType', 'filesize', 'width', 'height', 'url', 'hash', 'salt', 'loginAttempts', 'lockUntil', 'resetPasswordToken', 'resetPasswordExpiration', 'sessions', 'enableAPIKey', 'apiKey', 'apiKeyIndex'])
+/** Every editable field of a collection or global, for the generic admin forms. */
+export function allFields(fields: Field[]): FieldDesc[] {
+  const keep = (flat(fields) as any[]).filter((f) => f.name && !ALL_SKIP.has(f.name) && f.type !== 'ui' && !f.virtual && !hiddenField(f) && f.admin?.disabled !== true)
+  return describe(keep)
 }

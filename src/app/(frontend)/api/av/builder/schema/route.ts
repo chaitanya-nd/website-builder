@@ -1,7 +1,7 @@
 import config from '@payload-config'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
-import { blockSchema, docFields } from '@/lib/builder/schema'
+import { allFields, blockSchema, docFields } from '@/lib/builder/schema'
 import { getPath } from '@/lib/urls'
 import { convertLexicalToHTMLAsync, defaultHTMLConvertersAsync } from '@payloadcms/richtext-lexical/html-async'
 
@@ -15,6 +15,18 @@ export async function GET(req: Request) {
   const { user } = await payload.auth({ headers: req.headers })
   if (!user) return new NextResponse(null, { status: 401 })
   const url = new URL(req.url)
+  // Generic admin forms: ?meta=1&slug=users[&global=1]
+  if (url.searchParams.get('meta')) {
+    const slug = url.searchParams.get('slug') || ''
+    const isGlobal = !!url.searchParams.get('global')
+    const cfg: any = isGlobal ? payload.config.globals.find((x) => x.slug === slug) : payload.config.collections.find((x) => x.slug === slug)
+    if (!cfg) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    return NextResponse.json({
+      slug, global: isGlobal, label: typeof cfg.labels?.singular === 'string' ? cfg.labels.singular : typeof cfg.label === 'string' ? cfg.label : slug,
+      useAsTitle: cfg.admin?.useAsTitle || null, drafts: !!cfg.versions?.drafts, trash: !!cfg.trash, auth: !!cfg.auth, upload: !!cfg.upload,
+      fields: allFields(cfg.fields),
+    })
+  }
   const c = url.searchParams.get('c') || ''
   const id = url.searchParams.get('id') || ''
   let previewPath: string | null = null
