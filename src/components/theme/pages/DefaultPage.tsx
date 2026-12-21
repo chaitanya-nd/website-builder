@@ -23,7 +23,7 @@ export function DefaultPage({ doc, gc }: { doc: any; gc: any }) {
           </div>
         </div>
       </main>
-      <CtaBand title={gc.footer_top_left_title} content={strip(gc.footer_top_left_content)} formTitle={gc.footer_top_right_title} form={gc.contactForm} />
+      {!(doc as any).hideContactBand && <CtaBand title={gc.footer_top_left_title} content={strip(gc.footer_top_left_content)} formTitle={gc.footer_top_right_title} form={gc.contactForm} />}
     </>
   )
 }

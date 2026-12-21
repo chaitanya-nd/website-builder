@@ -352,24 +352,48 @@ export const styleGroup: Field = {
   label: 'Style',
   admin: { hideGutter: true },
   fields: [
-    { type: 'row', fields: [
-      { name: 'paddingTop', type: 'number', min: 0, max: 400, label: 'Space above (px)' },
-      { name: 'paddingBottom', type: 'number', min: 0, max: 400, label: 'Space below (px)' },
-    ] },
-    { type: 'row', fields: [
-      { name: 'background', type: 'text', label: 'Background colour', admin: { description: 'e.g. #101828' } },
-      { name: 'textColor', type: 'text', label: 'Text colour' },
-    ] },
-    { type: 'row', fields: [
-      { name: 'align', type: 'select', options: ['left', 'center', 'right'] },
-      { name: 'width', type: 'select', options: ['narrow', 'normal', 'wide', 'full'] },
-    ] },
+    // layout
+    { name: 'paddingTop', type: 'number', min: 0, max: 400, label: 'Space above (px)' },
+    { name: 'paddingBottom', type: 'number', min: 0, max: 400, label: 'Space below (px)' },
+    { name: 'paddingLeft', type: 'number', min: 0, max: 400, label: 'Space left (px)' },
+    { name: 'paddingRight', type: 'number', min: 0, max: 400, label: 'Space right (px)' },
+    { name: 'marginTop', type: 'number', min: -200, max: 400, label: 'Outside space above (px)' },
+    { name: 'marginBottom', type: 'number', min: -200, max: 400, label: 'Outside space below (px)' },
+    { name: 'minHeight', type: 'number', min: 0, max: 1600, label: 'Minimum height (px)' },
+    { name: 'align', type: 'select', options: ['left', 'center', 'right'] },
+    { name: 'width', type: 'select', options: ['narrow', 'normal', 'wide', 'full'] },
+    // background
+    { name: 'background', type: 'text', label: 'Background colour', admin: { description: 'e.g. #101828 or a gradient' } },
+    { name: 'bgImage', type: 'text', label: 'Background image' },
+    { name: 'bgSize', type: 'select', options: ['cover', 'contain', 'auto'] },
+    { name: 'bgPosition', type: 'select', options: ['center', 'top', 'bottom', 'left', 'right'] },
+    { name: 'bgFixed', type: 'checkbox', label: 'Fixed background (parallax)' },
+    { name: 'overlay', type: 'text', label: 'Image overlay colour' },
+    { name: 'overlayOpacity', type: 'number', min: 0, max: 100, label: 'Overlay strength (%)' },
+    // typography
+    { name: 'textColor', type: 'text', label: 'Text colour' },
+    { name: 'fontSize', type: 'number', min: 8, max: 120, label: 'Text size (px)' },
+    { name: 'fontWeight', type: 'select', options: ['300', '400', '500', '600', '700', '800'] },
+    { name: 'lineHeight', type: 'number', min: 0.8, max: 3, label: 'Line height' },
+    { name: 'letterSpacing', type: 'number', min: -5, max: 20, label: 'Letter spacing (px)' },
+    { name: 'textTransform', type: 'select', options: ['none', 'uppercase', 'lowercase', 'capitalize'] },
+    // border & shadow
+    { name: 'borderWidth', type: 'number', min: 0, max: 20, label: 'Border width (px)' },
+    { name: 'borderStyle', type: 'select', options: ['solid', 'dashed', 'dotted'] },
+    { name: 'borderColor', type: 'text', label: 'Border colour' },
+    { name: 'radius', type: 'number', min: 0, max: 200, label: 'Rounded corners (px)' },
+    { name: 'shadow', type: 'select', options: ['none', 'sm', 'md', 'lg', 'xl'] },
+    // effects
+    { name: 'opacity', type: 'number', min: 0, max: 100, label: 'Opacity (%)' },
+    { name: 'animation', type: 'select', options: ['none', 'fade', 'slide-up', 'slide-left', 'slide-right', 'zoom'], label: 'Entrance animation' },
+    { name: 'animDelay', type: 'number', min: 0, max: 3000, label: 'Animation delay (ms)' },
+    // visibility + advanced
     { name: 'hideMobile', type: 'checkbox', label: 'Hide on phones' },
+    { name: 'hideTablet', type: 'checkbox', label: 'Hide on tablets' },
     { name: 'hideDesktop', type: 'checkbox', label: 'Hide on desktop' },
-    { type: 'row', fields: [
-      { name: 'cssClass', type: 'text', label: 'Extra CSS class' },
-      { name: 'anchor', type: 'text', label: 'Anchor id (for #links)' },
-    ] },
+    { name: 'cssClass', type: 'text', label: 'Extra CSS class' },
+    { name: 'anchor', type: 'text', label: 'Anchor id (for #links)' },
+    { name: 'customCss', type: 'textarea', label: 'Custom CSS', admin: { description: 'Rules apply to this section only. Use "&" for the section itself.' } },
   ],
 }
 

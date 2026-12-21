@@ -10,6 +10,7 @@ import { Pagination } from './Pagination'
 import { PostCard } from './PostCard'
 import { RichText } from './RichText'
 import { Tabs } from './Tabs'
+import { BlockAnim } from './BlockAnim'
 
 type B = Record<string, any>
 
@@ -31,23 +32,55 @@ const bgval = (v: unknown) => color(v) ?? (typeof v === 'string' && GRAD.test(v.
 const num = (v: unknown, max: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : undefined)
 const cls = (v: unknown) => (typeof v === 'string' ? v.replace(/[^\w -]/g, '').trim().slice(0, 60) : '')
 
+const SHADOWS: Record<string, string> = { sm: '0 1px 3px rgba(16,24,40,.18)', md: '0 6px 18px rgba(16,24,40,.18)', lg: '0 16px 40px rgba(16,24,40,.22)', xl: '0 28px 70px rgba(16,24,40,.32)' }
+const oneOf = (v: unknown, list: string[]) => (typeof v === 'string' && list.includes(v) ? v : undefined)
+const safeUrl = (v: unknown) => (typeof v === 'string' && /^(\/|https:\/\/)[^\s'"()\\]{1,600}$/.test(v.trim()) ? v.trim() : undefined)
+
 /** Wrap a rendered block in the editor's Style settings (no wrapper at all when nothing is set). */
 function withStyle(b: B, el: React.ReactNode, key: string | number): React.ReactNode {
   const st = b.style as B | undefined
   if (!st || !el) return el
   const style: React.CSSProperties = {}
-  const pt = num(st.paddingTop, 400), pb = num(st.paddingBottom, 400)
-  if (pt !== undefined) style.paddingTop = pt
-  if (pb !== undefined) style.paddingBottom = pb
+  const px = (k: string, max: number, min = 0) => { const v = typeof st[k] === 'number' && Number.isFinite(st[k]) ? Math.max(min, Math.min(max, st[k])) : undefined; return v }
+  const set = (prop: keyof React.CSSProperties, v: unknown) => { if (v !== undefined && v !== '') (style as any)[prop] = v }
+  set('paddingTop', px('paddingTop', 400)); set('paddingBottom', px('paddingBottom', 400))
+  set('paddingLeft', px('paddingLeft', 400)); set('paddingRight', px('paddingRight', 400))
+  set('marginTop', px('marginTop', 400, -200)); set('marginBottom', px('marginBottom', 400, -200))
+  set('minHeight', px('minHeight', 1600))
   const bg = bgval(st.background), fg = color(st.textColor)
-  if (bg) style.background = bg
+  const img = safeUrl(st.bgImage), ov = color(st.overlay)
+  if (img) {
+    const o = px('overlayOpacity', 100) ?? 40
+    const layer = ov ? `linear-gradient(color-mix(in srgb, ${ov} ${o}%, transparent), color-mix(in srgb, ${ov} ${o}%, transparent)), ` : ''
+    style.backgroundImage = `${layer}url("${img}")`
+    if (bg && !bg.includes('gradient')) style.backgroundColor = bg
+    style.backgroundSize = oneOf(st.bgSize, ['cover', 'contain', 'auto']) || 'cover'
+    style.backgroundPosition = oneOf(st.bgPosition, ['center', 'top', 'bottom', 'left', 'right']) || 'center'
+    style.backgroundRepeat = 'no-repeat'
+    if (st.bgFixed) style.backgroundAttachment = 'fixed'
+  } else if (bg) style.background = bg
   if (fg) style.color = fg
+  const fs = px('fontSize', 120); if (fs && fs >= 8) style.fontSize = fs
+  set('fontWeight', oneOf(st.fontWeight, ['300', '400', '500', '600', '700', '800']))
+  const lh = typeof st.lineHeight === 'number' ? Math.max(0.8, Math.min(3, st.lineHeight)) : undefined; set('lineHeight', lh)
+  set('letterSpacing', px('letterSpacing', 20, -5))
+  set('textTransform', oneOf(st.textTransform, ['none', 'uppercase', 'lowercase', 'capitalize']))
+  const bw = px('borderWidth', 20)
+  if (bw) { style.borderWidth = bw; style.borderStyle = (oneOf(st.borderStyle, ['solid', 'dashed', 'dotted']) as any) || 'solid'; style.borderColor = color(st.borderColor) || 'currentColor' }
+  const rad = px('radius', 200); if (rad) { style.borderRadius = rad; style.overflow = 'hidden' }
+  if (typeof st.shadow === 'string' && SHADOWS[st.shadow]) style.boxShadow = SHADOWS[st.shadow]
+  const op = px('opacity', 100); if (op !== undefined && op < 100) style.opacity = op / 100
   if (['left', 'center', 'right'].includes(st.align)) style.textAlign = st.align
+  const anim = oneOf(st.animation, ['fade', 'slide-up', 'slide-left', 'slide-right', 'zoom'])
+  const delay = px('animDelay', 3000)
+  if (anim && delay) (style as any)['--wb-delay'] = `${delay}ms`
   const widthCls = st.width === 'narrow' ? 'wb-w-narrow' : st.width === 'wide' ? 'wb-w-wide' : st.width === 'full' ? 'wb-w-full' : ''
-  const classes = ['wb-blk', widthCls, st.hideMobile ? 'wb-hide-m' : '', st.hideDesktop ? 'wb-hide-d' : '', cls(st.cssClass)].filter(Boolean).join(' ')
+  const classes = ['wb-blk', widthCls, st.hideMobile ? 'wb-hide-m' : '', st.hideTablet ? 'wb-hide-t' : '', st.hideDesktop ? 'wb-hide-d' : '', anim ? `wb-anim wb-anim-${anim}` : '', cls(st.cssClass)].filter(Boolean).join(' ')
   const anchor = typeof st.anchor === 'string' ? st.anchor.replace(/[^\w-]/g, '').slice(0, 60) : ''
-  if (!Object.keys(style).length && classes === 'wb-blk' && !anchor) return el
-  return <div key={`s${key}`} id={anchor || undefined} className={classes} style={style}>{el}</div>
+  const sid = String(key).replace(/[^\w-]/g, '')
+  const css = typeof st.customCss === 'string' && st.customCss.trim() ? scopeCss(st.customCss.slice(0, 6000).replace(/(^|[};]\s*)&/g, '$1:root'), `.wb-blk[data-sid="${sid}"]`) : ''
+  if (!Object.keys(style).length && classes === 'wb-blk' && !anchor && !css) return el
+  return <div key={`s${key}`} id={anchor || undefined} className={classes} style={style} data-sid={css ? sid : undefined}>{css ? <style dangerouslySetInnerHTML={{ __html: css }} /> : null}{el}</div>
 }
 
 const safeHref = (u: unknown) => {
@@ -371,6 +404,7 @@ export async function Blocks({ blocks, page = 1, basePath = '/' }: { blocks?: B[
          return draft && styled && b.id ? <div key={b.id} data-bid={b.id} data-btype={b.blockType} style={{ display: 'contents' }}>{styled}</div> : styled
         }),
       )}
+      {blocks?.some((x) => x?.style?.animation && x.style.animation !== 'none') && <BlockAnim />}
     </>
   )
 }

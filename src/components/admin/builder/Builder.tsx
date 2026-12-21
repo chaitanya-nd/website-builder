@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BUILDER_CSS } from './styles'
 import { GROUPS, META, PATTERNS, type Pattern } from './meta'
+import { applyDomEdit, removeCustomCss, removeInserted } from '@/components/theme/DomEdits'
+import { StylePanel } from './StylePanel'
 import { SeoEditor } from './SeoEditor'
 
 /* Visual builder (WordPress / RWP style): inserter + layers (left), live preview (centre), inspector (right),
@@ -501,9 +503,7 @@ export function Builder() {
           let el: HTMLElement | null = null; try { el = fd?.querySelector(css) as HTMLElement | null } catch { /* bad selector */ }
           if (!el || (attr === 'src' && el.tagName !== 'IMG')) continue
           domUndo.live.push({ css, attr, old: attr === 'text' ? el.innerHTML : el.getAttribute(attr), srcset: el.getAttribute('srcset'), sizes: el.getAttribute('sizes') })
-          if (attr === 'text') el.textContent = value
-          else if (attr === 'src') { const im = el as HTMLImageElement; im.removeAttribute('srcset'); im.removeAttribute('sizes'); im.src = value }
-          else el.setAttribute(attr, value)
+          applyDomEdit(el, attr, value, css)
         }
         editDoc({ domEdits: list }, true)
         d.action = 'edit'
@@ -550,6 +550,7 @@ export function Builder() {
       for (const o of p.domUndo.live) {
         let el: HTMLElement | null = null; try { el = fd?.querySelector(o.css) as HTMLElement | null } catch { /* gone */ }
         if (!el) continue
+        if (o.attr === 'imgAfter' || o.attr === 'imgBefore') { removeInserted(frame.current!.contentDocument!, o.css, o.attr); continue }
         if (o.attr === 'text') { el.innerHTML = o.old ?? ''; continue }
         if (o.old === null) el.removeAttribute(o.attr); else el.setAttribute(o.attr, o.old)
         if (o.attr === 'src') { if (o.srcset != null) el.setAttribute('srcset', o.srcset); if (o.sizes != null) el.setAttribute('sizes', o.sizes) }
@@ -806,8 +807,7 @@ export function Builder() {
                 {inspTab === 'content'
                   ? (contentFields.length ? <FieldsForm fields={contentFields} value={sel} onChange={(patch) => onFieldEdit(sel.id, patch)} pick={openPicker} /> : <p className="wb-muted">No content settings. Try the Style tab.</p>)
                   : <>
-                    <FieldsForm fields={styleFields} value={sel.style || {}} onChange={(patch) => onStyleEdit(sel.id, patch)} pick={openPicker} />
-                    <button className="wb-btn" onClick={() => onFieldEdit(sel.id, { style: {} })}>Reset style</button>
+                    <StylePanel value={sel.style || {}} onChange={(patch) => onStyleEdit(sel.id, patch)} onReset={() => onFieldEdit(sel.id, { style: {} })} pick={openPicker} />
                   </>}
               </div>
             </>
@@ -873,7 +873,7 @@ function ChatDock({ status, msgs, busy, selected, onClearSelected, onSend, onUnd
     <section className="wb-dock" aria-label="AI assistant">
       <div className="wb-dock-grip" onPointerDown={drag} title="Drag to resize" />
       <div className="wb-dock-head">
-        <span><b>✦ AI assistant</b> <span className="wb-dim">{status?.model ? ` · ${status.model}` : ''}</span></span>
+        <span><b>AI assistant</b>{status?.model ? <span className="wb-dock-model">{status.model}</span> : null}</span>
         <span className="wb-dock-acts">
           {msgs.some((m) => !m.inline) && <button onClick={onNew} title="Start a new conversation">New chat</button>}
           <button onClick={() => setMin(!min)} title={min ? 'Show conversation' : 'Hide conversation'}>{min ? '▴' : '▾'}</button>
@@ -884,16 +884,14 @@ function ChatDock({ status, msgs, busy, selected, onClearSelected, onSend, onUnd
         <div className="wb-term" style={{ maxHeight: h }}>
           {!msgs.some((m) => !m.inline) && (
             <div className="wb-term-welcome">
-              <div><b>✦ Tell me what to change on this page.</b></div>
-              <div className="wb-dim">Changes appear in the preview straight away. They are only saved as a draft; nothing goes live until you press Publish. Click any text or image in the preview to change just that.</div>
-              <div className="wb-dim" style={{ marginTop: 6 }}>Try one of these:</div>
-              {SUGGEST.map((s, i) => <button key={s.t} className="wb-term-sug" onClick={() => submit(s.p)}><span className="wb-dim">{i + 1}.</span> {s.t}</button>)}
-              
+              <div className="wb-wl-title">What would you like to change?</div>
+              <div className="wb-wl-sub">Changes show in the preview straight away and are saved as a draft. Nothing goes live until you press Publish. Click any text or image in the preview to change just that.</div>
+              <div className="wb-wl-chips">{SUGGEST.map((s) => <button key={s.t} className="wb-term-sug" onClick={() => submit(s.p)}>{s.t}</button>)}</div>
             </div>
           )}
           {msgs.map((m, i) => m.inline ? null : (
             <div key={i} className={`wb-term-msg ${m.role} ${m.error ? 'err' : ''}`}>
-              <span className="wb-term-mark">{m.role === 'user' ? '›' : m.error ? '✗' : '●'}</span>
+              <span className="wb-term-mark">{m.role === 'user' ? 'You' : m.error ? '!' : '✦'}</span>
               <div className="wb-term-body">
                 <div className="wb-text-out">{m.text}</div>
                 {m.proposal && (
@@ -909,7 +907,7 @@ function ChatDock({ status, msgs, busy, selected, onClearSelected, onSend, onUnd
               </div>
             </div>
           ))}
-          {busy && <div className="wb-term-msg assistant"><span className="wb-term-mark wb-spin">✻</span><div className="wb-term-body wb-dim">Thinking…</div></div>}
+          {busy && <div className="wb-term-msg assistant"><span className="wb-term-mark">✦</span><div className="wb-term-body wb-dim">Working on it<span className="wb-dots"><i /><i /><i /></span></div></div>}
           <div ref={end} />
         </div>
       )}
@@ -921,14 +919,13 @@ function ChatDock({ status, msgs, busy, selected, onClearSelected, onSend, onUnd
           {selected && <button className="wb-scope-x" onClick={onClearSelected} title="Deselect">✕</button>}
         </div>
         <div className="wb-prompt-row">
-          <span className="wb-term-mark">›</span>
           <textarea ref={ta} rows={1} value={input} spellCheck={false} placeholder={busy ? 'Working…' : 'Tell the AI what to change, e.g. “make the heading shorter”'} onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); submit() }
               else if (e.key === 'Escape') { if (input) setInput(''); else setMin(true) }
               else if (e.key === 'ArrowUp' && !input && hist.length) { e.preventDefault(); hi.current = Math.min(hi.current + 1, hist.length - 1); setInput(hist[hi.current] || '') }
             }} />
-          <button className="wb-send" disabled={busy || !input.trim()} onClick={() => submit()} title="Send (Enter)">↵</button>
+          <button className="wb-send" disabled={busy || !input.trim()} onClick={() => submit()} title="Send (Enter)">↑</button>
         </div>
       </div>
     </section>
@@ -1237,6 +1234,31 @@ function ElementPanel({ pick, doc, c, id, edit, live, pickMedia, close }: { pick
     live(liveFn)
   }
   const clearDom = () => edit({ domEdits: domList.filter((x) => x.css !== cssSel) })
+  // a picture the assistant added next to a part (not part of the design): can be swapped or deleted
+  const insKey = (liveEl0 as HTMLElement | null)?.getAttribute?.('data-wb-ins') || ''
+  const [insCss, insAttr] = insKey.split('|')
+  const delInserted = () => { edit({ domEdits: domList.filter((x) => !(x.css === insCss && x.attr === insAttr)) }, undefined, true); live((el) => el.remove()) }
+  const swapInserted = (u: string) => { edit({ domEdits: domList.map((x) => (x.css === insCss && x.attr === insAttr ? { ...x, value: u } : x)) }, undefined, true); live(liveSrc(u)) }
+  const hidden = domVal('hide') === '1'
+  // free styling of a design part: stored as "css:<property>" overrides (empty value removes it)
+  const cssV = (prop: string) => domVal(`css:${prop}`) ?? ''
+  const setCss = (prop: string, v: string) => {
+    const attr = `css:${prop}`
+    const rest = domList.filter((x) => !(x.css === cssSel && x.attr === attr))
+    edit({ domEdits: v ? [...rest, { css: cssSel, attr, value: v }] : rest }, undefined, true)
+    live((el) => { if (v) el.style.setProperty(prop, v, 'important'); else el.style.removeProperty(prop) })
+  }
+  const [htmlMode, setHtmlMode] = useState(false)
+  const setCustomCss = (v: string) => {
+    const rest = domList.filter((x) => !(x.css === cssSel && x.attr === 'customCss'))
+    edit({ domEdits: v.trim() ? [...rest, { css: cssSel, attr: 'customCss', value: v }] : rest }, undefined, true)
+    live((el) => { if (v.trim()) applyDomEdit(el, 'customCss', v, cssSel); else removeCustomCss(el.ownerDocument, cssSel) })
+  }
+  const customCssBox = (
+    <div className="wb-f"><label className="wb-lab">Custom CSS</label>
+      <textarea rows={5} className="wb-code" spellCheck={false} value={domVal('customCss') ?? ''} placeholder={'color: #ff6a00;\nletter-spacing: 2px;\n\n/* or full rules, & = this element */\n&:hover { opacity: .8 }'} onChange={(e) => setCustomCss(e.target.value)} />
+      <small className="wb-muted">Applies only to this element. Write plain properties, or full rules using &amp; for the element.</small></div>
+  )
   const liveSrc = (u: string) => (el: HTMLElement) => { const im = el as HTMLImageElement; im.removeAttribute('srcset'); im.removeAttribute('sizes'); im.src = u }
   const isHtml = pick.kind === 'html' && typeof val === 'string' && !whole
   // The clicked element inside its HTML field: edit it, write the field back.
@@ -1307,8 +1329,33 @@ function ElementPanel({ pick, doc, c, id, edit, live, pickMedia, close }: { pick
                 <div className="wb-f"><label className="wb-lab">Background colour</label><div className="wb-row"><input type="color" style={{ width: 44, padding: 2 }} value={/^#[0-9a-f]{6}$/i.test(cssOf(node, 'backgroundColor')) ? cssOf(node, 'backgroundColor') : '#ffffff'} onChange={(e) => style('backgroundColor', e.target.value)} /><input value={cssOf(node, 'backgroundColor')} placeholder="none" onChange={(e) => style('backgroundColor', e.target.value)} /></div></div>
                 <div className="wb-f"><label className="wb-lab">Text size</label><input value={cssOf(node, 'fontSize')} placeholder="e.g. 24px or 1.5rem" onChange={(e) => style('fontSize', e.target.value)} /></div>
                 <div className="wb-f"><label className="wb-lab">Alignment</label><select value={cssOf(node, 'textAlign')} onChange={(e) => style('textAlign', e.target.value)}><option value="">Default</option><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></div>
+                              <div className="wb-row">
+                  <button className={`wb-btn ${/^(700|800|bold)$/.test(cssOf(node, 'fontWeight')) ? 'wb-primary' : ''}`} onClick={() => style('fontWeight', /^(700|800|bold)$/.test(cssOf(node, 'fontWeight')) ? '' : '700')}><b>B</b></button>
+                  <button className={`wb-btn ${cssOf(node, 'fontStyle') === 'italic' ? 'wb-primary' : ''}`} onClick={() => style('fontStyle', cssOf(node, 'fontStyle') === 'italic' ? '' : 'italic')}><i>I</i></button>
+                  <button className={`wb-btn ${cssOf(node, 'textDecoration') === 'underline' ? 'wb-primary' : ''}`} onClick={() => style('textDecoration', cssOf(node, 'textDecoration') === 'underline' ? '' : 'underline')}><u>U</u></button>
+                  <button className={`wb-btn ${cssOf(node, 'textTransform') === 'uppercase' ? 'wb-primary' : ''}`} onClick={() => style('textTransform', cssOf(node, 'textTransform') === 'uppercase' ? '' : 'uppercase')}>AA</button>
+                </div>
+                <div className="wb-row">
+                  <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Weight</label><select value={cssOf(node, 'fontWeight')} onChange={(e) => style('fontWeight', e.target.value)}><option value="">Default</option>{['300', '400', '500', '600', '700', '800'].map((w) => <option key={w}>{w}</option>)}</select></div>
+                  <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Line height</label><input value={cssOf(node, 'lineHeight')} placeholder="e.g. 1.5" onChange={(e) => style('lineHeight', e.target.value)} /></div>
+                </div>
+                <div className="wb-row">
+                  <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Letter spacing</label><input value={cssOf(node, 'letterSpacing')} placeholder="e.g. 1px" onChange={(e) => style('letterSpacing', e.target.value)} /></div>
+                  <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Font</label><select value={cssOf(node, 'fontFamily')} onChange={(e) => style('fontFamily', e.target.value)}><option value="">Default</option><option value="Georgia, serif">Serif</option><option value="system-ui, sans-serif">Sans</option><option value="ui-monospace, Menlo, monospace">Monospace</option></select></div>
+                </div>
+                <div className="wb-row">
+                  <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Space above</label><input value={cssOf(node, 'marginTop')} placeholder="e.g. 20px" onChange={(e) => style('marginTop', e.target.value)} /></div>
+                  <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Space below</label><input value={cssOf(node, 'marginBottom')} placeholder="e.g. 20px" onChange={(e) => style('marginBottom', e.target.value)} /></div>
+                </div>
+                <div className="wb-row">
+                  <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Padding</label><input value={cssOf(node, 'padding')} placeholder="e.g. 8px 16px" onChange={(e) => style('padding', e.target.value)} /></div>
+                  <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Rounded corners</label><input value={cssOf(node, 'borderRadius')} placeholder="e.g. 8px" onChange={(e) => style('borderRadius', e.target.value)} /></div>
+                </div>
               </fieldset>
             )}
+            <div className="wb-f"><label className="wb-lab">Custom CSS</label>
+              <textarea rows={4} className="wb-code" spellCheck={false} value={node.getAttribute('style') || ''} placeholder={'color: #ff6a00;\nletter-spacing: 2px;'} onChange={(e) => change((n) => { const v = e.target.value.replace(/[<>]/g, ''); if (v.trim()) n.setAttribute('style', v); else n.removeAttribute('style') }, (el) => { const v = e.target.value.replace(/[<>]/g, ''); if (v.trim()) el.setAttribute('style', v); else el.removeAttribute('style') })} />
+              <small className="wb-muted">CSS properties for this element only (saved as its style).</small></div>
             <p className="wb-muted">This {String(title).toLowerCase()} is part of the section “{name}”. <button className="wb-link" onClick={() => setWhole(true)}>Edit the whole section as HTML</button></p>
           </>
         ) : pick.path ? (
@@ -1327,7 +1374,15 @@ function ElementPanel({ pick, doc, c, id, edit, live, pickMedia, close }: { pick
             <p className="wb-muted">Tip: double-click text in the preview to type directly.</p>
           </>
         ) : (
-          canOverride && ['img', 'a', 'button', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'li', 'strong', 'em'].includes(pick.tag) ? (
+          insKey ? (
+            <>
+              <p className="wb-muted" style={{ margin: '0 0 10px' }}>This picture was added next to another part of the page. It is saved on this page.</p>
+              <div className="wb-f"><label className="wb-lab">Image</label>
+                <img className="wb-thumb" src={(liveEl0 as HTMLImageElement | null)?.src || ''} alt="" />
+                <div className="wb-row"><button className="wb-btn wb-primary" onClick={() => pickMedia((m) => swapInserted(m.url))}>Replace from media library…</button><button className="wb-btn" style={{ color: '#b32d2e' }} onClick={delInserted}>Delete image</button></div>
+              </div>
+            </>
+          ) : canOverride && ['img', 'a', 'button', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'span', 'li', 'strong', 'em'].includes(pick.tag) ? (
             <>
               <p className="wb-muted" style={{ margin: '0 0 10px' }}>This part is drawn by the page design. Changes you make here are saved on this page and shown on the live site.</p>
               {pick.tag === 'img' && (
@@ -1341,12 +1396,47 @@ function ElementPanel({ pick, doc, c, id, edit, live, pickMedia, close }: { pick
                 </div>
               )}
               {pick.tag !== 'img' && (
-                <div className="wb-f"><label className="wb-lab">Text</label>
-                  <textarea rows={4} value={domVal('text') ?? pick.text} onChange={(e) => setDom('text', e.target.value, (el) => { el.textContent = e.target.value })} />
-                  <small className="wb-muted">Replaces the whole text of this element (formatting inside it is removed).</small></div>
+                <>
+                  <div className="wb-f"><label className="wb-lab">Text</label>
+                    {htmlMode
+                      ? <textarea rows={6} className="wb-code" value={domVal('html') ?? (liveEl0 as HTMLElement | null)?.innerHTML ?? ''} onChange={(e) => setDom('html', e.target.value, (el) => { el.innerHTML = e.target.value })} />
+                      : <textarea rows={4} value={domVal('text') ?? pick.text} onChange={(e) => setDom('text', e.target.value, (el) => { el.textContent = e.target.value })} />}
+                    <label className="wb-check"><input type="checkbox" checked={htmlMode} onChange={(e) => setHtmlMode(e.target.checked)} /> Edit as HTML (keep bold, links and line breaks)</label></div>
+                  <fieldset className="wb-group"><legend>Text style</legend>
+                    <div className="wb-row">
+                      <button className={`wb-btn ${/^(700|800|bold)$/.test(cssV('font-weight')) ? 'wb-primary' : ''}`} onClick={() => setCss('font-weight', /^(700|800|bold)$/.test(cssV('font-weight')) ? '' : '700')}><b>B</b></button>
+                      <button className={`wb-btn ${cssV('font-style') === 'italic' ? 'wb-primary' : ''}`} onClick={() => setCss('font-style', cssV('font-style') === 'italic' ? '' : 'italic')}><i>I</i></button>
+                      <button className={`wb-btn ${cssV('text-decoration') === 'underline' ? 'wb-primary' : ''}`} onClick={() => setCss('text-decoration', cssV('text-decoration') === 'underline' ? '' : 'underline')}><u>U</u></button>
+                      <button className={`wb-btn ${cssV('text-transform') === 'uppercase' ? 'wb-primary' : ''}`} onClick={() => setCss('text-transform', cssV('text-transform') === 'uppercase' ? '' : 'uppercase')}>AA</button>
+                      {['left', 'center', 'right'].map((a) => <button key={a} className={`wb-btn ${cssV('text-align') === a ? 'wb-primary' : ''}`} onClick={() => setCss('text-align', cssV('text-align') === a ? '' : a)}>{a === 'left' ? '⇤' : a === 'center' ? '↔' : '⇥'}</button>)}
+                    </div>
+                    <div className="wb-f"><label className="wb-lab">Text colour</label><div className="wb-row"><input type="color" style={{ width: 44, padding: 2 }} value={/^#[0-9a-f]{6}$/i.test(cssV('color')) ? cssV('color') : '#ffffff'} onChange={(e) => setCss('color', e.target.value)} /><input value={cssV('color')} placeholder="default" onChange={(e) => setCss('color', e.target.value)} /></div></div>
+                    <div className="wb-f"><label className="wb-lab">Background colour</label><div className="wb-row"><input type="color" style={{ width: 44, padding: 2 }} value={/^#[0-9a-f]{6}$/i.test(cssV('background-color')) ? cssV('background-color') : '#000000'} onChange={(e) => setCss('background-color', e.target.value)} /><input value={cssV('background-color')} placeholder="none" onChange={(e) => setCss('background-color', e.target.value)} /></div></div>
+                    <div className="wb-row">
+                      <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Size</label><input value={cssV('font-size')} placeholder="e.g. 32px" onChange={(e) => setCss('font-size', e.target.value)} /></div>
+                      <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Weight</label><select value={cssV('font-weight')} onChange={(e) => setCss('font-weight', e.target.value)}><option value="">Default</option>{['300', '400', '500', '600', '700', '800'].map((w) => <option key={w}>{w}</option>)}</select></div>
+                    </div>
+                    <div className="wb-row">
+                      <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Line height</label><input value={cssV('line-height')} placeholder="e.g. 1.5" onChange={(e) => setCss('line-height', e.target.value)} /></div>
+                      <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Letter spacing</label><input value={cssV('letter-spacing')} placeholder="e.g. 1px" onChange={(e) => setCss('letter-spacing', e.target.value)} /></div>
+                    </div>
+                    <div className="wb-f"><label className="wb-lab">Font</label><select value={cssV('font-family')} onChange={(e) => setCss('font-family', e.target.value)}><option value="">Default</option><option value="Georgia, serif">Serif (Georgia)</option><option value="system-ui, sans-serif">Sans (system)</option><option value="ui-monospace, Menlo, monospace">Monospace</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option></select></div>
+                    <div className="wb-row">
+                      <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Space above</label><input value={cssV('margin-top')} placeholder="e.g. 20px" onChange={(e) => setCss('margin-top', e.target.value)} /></div>
+                      <div className="wb-f" style={{ flex: 1 }}><label className="wb-lab">Space below</label><input value={cssV('margin-bottom')} placeholder="e.g. 20px" onChange={(e) => setCss('margin-bottom', e.target.value)} /></div>
+                    </div>
+                  </fieldset>
+                </>
               )}
               {pick.tag === 'a' && <div className="wb-f"><label className="wb-lab">Link address</label><input value={domVal('href') ?? (liveEl0 as HTMLAnchorElement | null)?.getAttribute('href') ?? ''} onChange={(e) => setDom('href', e.target.value, (el) => el.setAttribute('href', e.target.value))} /></div>}
-              {domList.some((x) => x.css === cssSel) && <button className="wb-btn" onClick={clearDom}>Undo my changes to this part</button>}
+              {customCssBox}
+              <div className="wb-row" style={{ marginTop: 8 }}>
+                {hidden
+                  ? <button className="wb-btn wb-primary" onClick={() => { edit({ domEdits: domList.filter((x) => !(x.css === cssSel && x.attr === 'hide')) }, undefined, true); live((el) => { el.style.display = '' }) }}>Show this {pick.tag === 'img' ? 'image' : 'element'} again</button>
+                  : <button className="wb-btn" style={{ color: '#b32d2e' }} onClick={() => setDom('hide', '1', (el) => { el.style.display = 'none' })}>{pick.tag === 'img' ? 'Remove image from the page' : 'Remove this element from the page'}</button>}
+                {domList.some((x) => x.css === cssSel) && <button className="wb-btn" onClick={clearDom}>Undo my changes to this part</button>}
+              </div>
+              <small className="wb-muted">Removing only hides it on this page; “Show again” brings it back.</small>
             </>
           ) : (
           <div className="wb-note"><b>Site template part</b>

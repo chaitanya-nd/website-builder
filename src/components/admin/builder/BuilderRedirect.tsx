@@ -15,7 +15,7 @@ export function BuilderRedirect() {
     started.current = true
     setCover(true)
     if (id) { location.replace(`/admin/builder?c=${collectionSlug}&id=${id}`); return }
-    fetch(`/api/${collectionSlug}?draft=true`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Untitled' }) })
+    fetch(`/api/${collectionSlug}?draft=true`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Untitled', slug: `untitled-${Date.now().toString(36)}`, ...(collectionSlug === 'pages' ? { hideContactBand: true } : {}) }) })
       .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
       .then(({ ok, d }) => { const nid = d?.doc?.id; if (ok && nid) location.replace(`/admin/builder?c=${collectionSlug}&id=${nid}`); else setCover(false) })
       .catch(() => setCover(false))

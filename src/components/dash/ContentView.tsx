@@ -1,9 +1,10 @@
 'use client'
 import Link from 'next/link'
+import { ClassicEditor } from './ClassicEditor'
 import { EditForm } from './EditForm'
 import { useEffect, useRef, useState } from 'react'
 
-type Tab = 'preview' | 'data' | 'code' | 'seo'
+type Tab = 'preview' | 'editor' | 'data' | 'code' | 'seo'
 const clean = (t: unknown) => String(t || '').replace(/<[^>]+>/g, '').trim() || '(no title)'
 
 /** Light HTML indenter for the Code tab (view only). */
@@ -69,6 +70,7 @@ export function ContentView({ slug, id, label, liveUrl }: { slug: string; id: st
   const [code, setCode] = useState('')
   const [copied, setCopied] = useState('')
   const [openSec, setOpenSec] = useState('')
+  const [codeSrc, setCodeSrc] = useState(false)
   const fr = useRef<HTMLIFrameElement>(null)
 
   useEffect(() => {
@@ -105,7 +107,7 @@ export function ContentView({ slug, id, label, liveUrl }: { slug: string; id: st
         <Link className="d-btn pri" href={`/admin/builder?c=${slug}&id=${id}`}>✎ Edit in builder</Link>
       </div>
       <div className="d-tabs">
-        {([['preview', 'Preview'], ['seo', 'Settings & SEO'], ['data', 'Page data'], ['code', 'Code']] as [Tab, string][]).map(([t, l]) => (
+        {([['preview', 'Preview'], ['editor', 'Editor'], ['seo', 'Settings & SEO'], ['data', 'Page data'], ['code', 'Code']] as [Tab, string][]).map(([t, l]) => (
           <button key={t} className={tab === t ? 'on' : ''} onClick={() => { setTab(t); if (t === 'code') readCode() }}>{l}</button>
         ))}
         <span style={{ flex: 1 }} />
@@ -165,11 +167,17 @@ export function ContentView({ slug, id, label, liveUrl }: { slug: string; id: st
           </div>
         </div>
       )}
+      {(tab === 'editor' || tab === 'code') && !codeSrc && <ClassicEditor slug={slug} id={id} view={tab} liveBase={liveUrl.replace(/\/[^/]*\/?$/, '')} format={pretty} onSaved={() => setCode('')} />}
       {tab === 'seo' && <EditForm slug={slug} id={id} label={label.replace(/s$/, '')} plural={label} seo />}
       {tab === 'code' && (
-        <div className="d-card">
-          <h3 style={{ display: 'flex', alignItems: 'center' }}>Page source<span style={{ flex: 1 }} /><button className="d-btn" style={{ height: 32 }} disabled={!code} onClick={() => copy('code', code)}>{copied === 'code' ? 'Copied ✓' : 'Copy code'}</button></h3>
-          {code ? <pre className="d-code" style={{ maxHeight: '70vh' }}>{code}</pre> : <div className="d-empty">Reading the page…</div>}
+        <div style={{ marginTop: 14 }}>
+          <button className="d-btn" style={{ height: 32 }} onClick={() => { setCodeSrc(!codeSrc); if (!codeSrc) readCode() }}>{codeSrc ? '← Back to the content editor' : 'View rendered page source'}</button>
+          {codeSrc && (
+            <div className="d-card" style={{ marginTop: 12 }}>
+              <h3 style={{ display: 'flex', alignItems: 'center' }}>Rendered page source (read-only)<span style={{ flex: 1 }} /><button className="d-btn" style={{ height: 32 }} disabled={!code} onClick={() => copy('code', code)}>{copied === 'code' ? 'Copied ✓' : 'Copy code'}</button></h3>
+              {code ? <pre className="d-code" style={{ maxHeight: '70vh' }}>{code}</pre> : <div className="d-empty">Reading the page…</div>}
+            </div>
+          )}
         </div>
       )}
     </>

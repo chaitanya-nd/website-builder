@@ -122,7 +122,7 @@ export async function POST(req: Request) {
     const themeOk = (x: any) => x?.blockType === 'html' && selCss && String(x.css || '').includes(selCss)
     if (selKind) {
       // Selection = scope: nothing outside the selected item may change.
-      if (selKind === 'template') sections = action === 'append' ? sections.filter(themeOk) : []
+      if (selKind === 'template') sections = action === 'append' ? sections : []
       else sections = []
     }
     let elementEdit: { html: string } | null = null
@@ -133,16 +133,34 @@ export async function POST(req: Request) {
       else elementEdit = { html: h }
     }
     // A template part (image / text / link drawn by the page design): saved as a page-level override.
+    // an image the assistant places must be a real library file (or one it just generated, which is saved there too)
+    const inLibrary = async (u: string) => {
+      const name = decodeURIComponent(u.split('?')[0]!.split('/').pop() || '')
+      const r = await payload.find({ collection: 'media', depth: 0, limit: 1, overrideAccess: true, select: { id: true } as any, where: { or: [{ externalUrl: { equals: u } }, { url: { equals: u } }, ...(name ? [{ filename: { equals: name } }] : [])] } }).catch(() => null)
+      return !!r?.docs?.length
+    }
+    // The model sometimes answers with a file name, an alt text or a media id instead of an address: look it up in the library.
+    const libraryUrl = async (v: string): Promise<string> => {
+      if (/^(https?:\/\/|\/)/.test(v)) return v
+      const t = v.replace(/^gen:\/\//, '').trim()
+      if (!t || t.length > 200) return v
+      const base = decodeURIComponent(t.split('?')[0]!.split('/').pop() || t)
+      const r = await payload.find({ collection: 'media', depth: 0, limit: 1, overrideAccess: true, select: { url: true, externalUrl: true, mimeType: true } as any, where: { and: [{ mimeType: { contains: 'image/' } }, { or: [{ filename: { equals: base } }, { filename: { like: base } }, { alt: { like: t } }, ...(/^\d+$/.test(t) ? [{ id: { equals: Number(t) } }] : [])] }] } }).catch(() => null)
+      const m: any = r?.docs?.[0]
+      return m ? String(m.externalUrl || m.url || v) : v
+    }
     let domEdits: { css: string; attr: string; value: string }[] = []
     if (selKind === 'template') {
       const allowed = new Set<string>([selCss, ...(Array.isArray(sm?.targets) ? (sm.targets as unknown[]).filter((x): x is string => typeof x === 'string').slice(0, 40) : [])])
       const raw: any[] = Array.isArray(out.domEdits) ? out.domEdits : out.domEdit && typeof out.domEdit === 'object' ? [{ ...out.domEdit, css: selCss }] : []
       for (const e of raw.slice(0, 20)) {
-        const css = String(e?.css || selCss); const attr = String(e?.attr || ''); const v = typeof e?.value === 'string' ? e.value.trim() : ''
+        const css = String(e?.css || selCss); const attr = String(e?.attr || ''); let v = typeof e?.value === 'string' ? e.value.trim() : typeof e?.value === 'number' ? String(e.value) : ''
+        if (['src', 'imgAfter', 'imgBefore'].includes(attr) && v) v = await libraryUrl(v)
         if (!allowed.has(css)) { warnings.push('Skipped a change outside the item you selected.'); continue }
-        if (!['src', 'alt', 'href', 'text'].includes(attr)) warnings.push('Skipped a change: unknown property.')
+        if (!['src', 'alt', 'href', 'text', 'imgAfter', 'imgBefore'].includes(attr)) warnings.push('Skipped a change: unknown property.')
         else if (v.length > 2000 || /^\s*(javascript|data|vbscript):/i.test(v)) warnings.push('Skipped a change: unsafe value.')
-        else if (attr === 'src' && !/^(https?:\/\/|\/)/.test(v)) warnings.push('Skipped a change: an image needs a web address or a media-library file.')
+        else if ((attr === 'src' || attr === 'imgAfter' || attr === 'imgBefore') && !/^(https?:\/\/|\/)/.test(v)) warnings.push('Skipped a change: I could not find that picture in the media library. Name or describe the image you want, or ask me to create one.')
+        else if ((attr === 'imgAfter' || attr === 'imgBefore') && !(await inLibrary(v))) warnings.push('Skipped an image: it is not in the media library.')
         else domEdits.push({ css, attr, value: v })
       }
     }
@@ -166,7 +184,7 @@ export async function POST(req: Request) {
         if (selKind === 'block' && !((op === 'update' || op === 'remove') && String(raw?.id) === selId)) { warnings.push('Skipped a change outside the item you selected.'); continue }
         if ((selKind === 'field' || selKind === 'element') ) { warnings.push('Skipped a change outside the item you selected.'); continue }
         if (selKind === 'template' && !(op === 'add' || op === 'update') ) { warnings.push('Skipped a change outside the item you selected.'); continue }
-        if (selKind === 'template' && !themeOk(raw?.section)) { warnings.push('Skipped: for a part of the site theme the assistant may only add CSS targeting the selected element.'); continue }
+        if (selKind === 'template' && op === 'update' && !themeOk(raw?.section)) { warnings.push('Skipped: for a part of the site theme the assistant may only add CSS targeting the selected element.'); continue }
         if (op === 'remove' || op === 'update') {
           const id = String(raw.id ?? '')
           if (!ids.has(id)) { warnings.push(`Skipped ${op}: no section with id ${id}`); continue }
@@ -213,7 +231,9 @@ export async function POST(req: Request) {
         page = { title, slug }
       }
     }
-    const reply = String(out.reply || '').slice(0, 1500) || (sections.length ? 'Here is a proposal.' : 'Done.')
+    let reply = String(out.reply || '').slice(0, 1500) || (sections.length ? 'Here is a proposal.' : 'Done.')
+    // The model said it changed something but every change was rejected: say so instead of claiming success.
+    if (out.action === 'edit' && warnings.length && !ops.length && !fieldEdits.length && !elementEdit && !domEdits.length) reply = `I could not make that change. ${[...new Set(warnings)].join(' ')}`
     const finalAction = action === 'edit' && !body.builder ? 'replace' : action === 'edit' && !ops.length && !fieldEdits.length && !elementEdit && !domEdits.length ? 'none' : action !== 'none' && !sections.length && action === 'append' ? 'none' : action
     const session: any = await log({
       reply,

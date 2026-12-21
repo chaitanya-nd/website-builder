@@ -914,6 +914,10 @@ export interface Page {
     | boolean
     | null;
   /**
+   * Removes the contact form shown above the footer on standard pages.
+   */
+  hideContactBand?: boolean | null;
+  /**
    * Page Attributes → Template. Decides the layout and which content fields show.
    */
   template?:
@@ -1065,17 +1069,46 @@ export interface HeadingBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1093,17 +1126,46 @@ export interface TextBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1123,17 +1185,46 @@ export interface ImageBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1281,17 +1372,46 @@ export interface ButtonBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1770,17 +1890,46 @@ export interface QuoteBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1798,17 +1947,46 @@ export interface SpacerBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1823,17 +2001,46 @@ export interface DividerBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1856,17 +2063,46 @@ export interface GalleryBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1885,17 +2121,46 @@ export interface VideoBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -1953,17 +2218,46 @@ export interface ColumnsBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -2294,17 +2588,46 @@ export interface HeroBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -2521,17 +2844,46 @@ export interface RichTextBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -2591,17 +2943,46 @@ export interface ImageTextBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -2789,17 +3170,46 @@ export interface FeatureGridBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -2823,17 +3233,46 @@ export interface StepsBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -2892,17 +3331,46 @@ export interface TabsBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -3092,17 +3560,46 @@ export interface FAQBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -3126,17 +3623,46 @@ export interface TestimonialsBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -3203,17 +3729,46 @@ export interface PricingBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -3265,17 +3820,46 @@ export interface CTABlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -3297,17 +3881,46 @@ export interface PostFeedBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -3332,17 +3945,46 @@ export interface ContactFormBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -3549,17 +4191,46 @@ export interface HtmlBlock {
   style?: {
     paddingTop?: number | null;
     paddingBottom?: number | null;
-    /**
-     * e.g. #101828
-     */
-    background?: string | null;
-    textColor?: string | null;
+    paddingLeft?: number | null;
+    paddingRight?: number | null;
+    marginTop?: number | null;
+    marginBottom?: number | null;
+    minHeight?: number | null;
     align?: ('left' | 'center' | 'right') | null;
     width?: ('narrow' | 'normal' | 'wide' | 'full') | null;
+    /**
+     * e.g. #101828 or a gradient
+     */
+    background?: string | null;
+    bgImage?: string | null;
+    bgSize?: ('cover' | 'contain' | 'auto') | null;
+    bgPosition?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+    bgFixed?: boolean | null;
+    overlay?: string | null;
+    overlayOpacity?: number | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('300' | '400' | '500' | '600' | '700' | '800') | null;
+    lineHeight?: number | null;
+    letterSpacing?: number | null;
+    textTransform?: ('none' | 'uppercase' | 'lowercase' | 'capitalize') | null;
+    borderWidth?: number | null;
+    borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+    borderColor?: string | null;
+    radius?: number | null;
+    shadow?: ('none' | 'sm' | 'md' | 'lg' | 'xl') | null;
+    opacity?: number | null;
+    animation?: ('none' | 'fade' | 'slide-up' | 'slide-left' | 'slide-right' | 'zoom') | null;
+    animDelay?: number | null;
     hideMobile?: boolean | null;
+    hideTablet?: boolean | null;
     hideDesktop?: boolean | null;
     cssClass?: string | null;
     anchor?: string | null;
+    /**
+     * Rules apply to this section only. Use "&" for the section itself.
+     */
+    customCss?: string | null;
   };
   id?: string | null;
   blockName?: string | null;
@@ -4698,6 +5369,7 @@ export interface PagesSelect<T extends boolean = true> {
   domEdits?: T;
   legacyTemplate?: T;
   legacyFields?: T;
+  hideContactBand?: T;
   template?: T;
   menuOrder?: T;
   showFooterForm?: T;
@@ -4786,14 +5458,40 @@ export interface HeadingBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -4809,14 +5507,40 @@ export interface TextBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -4837,14 +5561,40 @@ export interface ImageBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -4874,14 +5624,40 @@ export interface ButtonBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -4898,14 +5674,40 @@ export interface QuoteBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -4921,14 +5723,40 @@ export interface SpacerBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -4944,14 +5772,40 @@ export interface DividerBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -4975,14 +5829,40 @@ export interface GalleryBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -4999,14 +5879,40 @@ export interface VideoBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5039,14 +5945,40 @@ export interface ColumnsBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5082,14 +6014,40 @@ export interface HeroBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5106,14 +6064,40 @@ export interface RichTextBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5148,14 +6132,40 @@ export interface ImageTextBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5183,14 +6193,40 @@ export interface FeatureGridBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5215,14 +6251,40 @@ export interface StepsBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5256,14 +6318,40 @@ export interface TabsBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5287,14 +6375,40 @@ export interface FAQBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5319,14 +6433,40 @@ export interface TestimonialsBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5368,14 +6508,40 @@ export interface PricingBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5402,14 +6568,40 @@ export interface CTABlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5429,14 +6621,40 @@ export interface PostFeedBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5462,14 +6680,40 @@ export interface ContactFormBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;
@@ -5487,14 +6731,40 @@ export interface HtmlBlockSelect<T extends boolean = true> {
     | {
         paddingTop?: T;
         paddingBottom?: T;
-        background?: T;
-        textColor?: T;
+        paddingLeft?: T;
+        paddingRight?: T;
+        marginTop?: T;
+        marginBottom?: T;
+        minHeight?: T;
         align?: T;
         width?: T;
+        background?: T;
+        bgImage?: T;
+        bgSize?: T;
+        bgPosition?: T;
+        bgFixed?: T;
+        overlay?: T;
+        overlayOpacity?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        lineHeight?: T;
+        letterSpacing?: T;
+        textTransform?: T;
+        borderWidth?: T;
+        borderStyle?: T;
+        borderColor?: T;
+        radius?: T;
+        shadow?: T;
+        opacity?: T;
+        animation?: T;
+        animDelay?: T;
         hideMobile?: T;
+        hideTablet?: T;
         hideDesktop?: T;
         cssClass?: T;
         anchor?: T;
+        customCss?: T;
       };
   id?: T;
   blockName?: T;

@@ -6,7 +6,7 @@ export function NewContent({ slug }: { slug: string }) {
   const [err, setErr] = useState('')
   useEffect(() => {
     (async () => {
-      const r = await fetch(`/api/${slug}?draft=true`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Untitled', _status: 'draft' }) })
+      const r = await fetch(`/api/${slug}?draft=true`, { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Untitled', slug: `untitled-${Date.now().toString(36)}`, _status: 'draft', ...(slug === 'pages' ? { hideContactBand: true } : {}) }) })
       const d = await r.json().catch(() => ({}))
       const id = d?.doc?.id
       if (!r.ok || !id) { setErr(d?.errors?.[0]?.message || 'Could not create it. You may not have permission.'); return }

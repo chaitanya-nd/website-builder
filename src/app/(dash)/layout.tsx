@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import '@/components/dash/dash.css'
+import '@/components/dash/dx.css'
 import '@/components/dash/tools.scss'
 
 export const metadata: Metadata = {

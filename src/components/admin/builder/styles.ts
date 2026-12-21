@@ -156,4 +156,49 @@ kbd{background:#f0f0f0;border:1px solid #ddd;border-radius:2px;padding:0 5px;fon
 @keyframes wbbreath{0%,100%{outline-color:#2bb3a355}50%{outline-color:#2bb3a3}}
 @keyframes wbsweep{from{background-position:150% 0}to{background-position:-100% 0}}
 @keyframes wbdone{0%{box-shadow:inset 0 0 0 3px #2bb3a3}100%{box-shadow:inset 0 0 0 3px #2bb3a300}}
+
+/* ---- AI dock: clean chat look ---- */
+.wb-dock{background:#0f1a20;border-top:1px solid #1f3a40;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14.5px;line-height:1.6}
+.wb-dock-head{padding:10px 18px;border-bottom:1px solid #1b3238;background:#0c161b}
+.wb-dock-head b{font-size:14px;font-weight:650;color:#f2fbf9;letter-spacing:.01em}
+.wb-dock-model{margin-left:10px;padding:2px 9px;border-radius:99px;background:#16303a;color:#7fd6ca;font-size:11.5px;font-weight:600}
+.wb-dock .wb-dim{color:#7fa0a6}
+.wb-dock-acts button{border-radius:7px;padding:4px 9px;color:#8fb0b5}.wb-dock-acts button:hover{background:#16303a;color:#fff}
+.wb-term{padding:20px 22px;gap:16px;scrollbar-width:thin}
+.wb-term-welcome{gap:8px;max-width:760px}
+.wb-wl-title{font-size:18px;font-weight:650;color:#f2fbf9}
+.wb-wl-sub{color:#8fb0b5;max-width:640px}
+.wb-wl-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.wb-term-sug{padding:8px 14px!important;border:1px solid #23454d!important;border-radius:99px;background:#11242b!important;color:#cde9e5!important;font-size:13.5px;text-decoration:none!important;transition:border-color .15s,background .15s}
+.wb-term-sug:hover{border-color:#2bb3a3!important;background:#163239!important;color:#fff!important}
+.wb-term-msg{gap:12px;align-items:flex-start;max-width:900px}
+.wb-term-mark{width:auto;min-width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:#16303a;color:#7fd6ca!important}
+.wb-term-msg.assistant .wb-term-mark{background:#2bb3a3;color:#06201c!important}
+.wb-term-msg.user .wb-term-mark{background:#243b44;color:#cde9e5!important;border-radius:99px;padding:0 10px;font-size:11px}
+.wb-term-msg.err .wb-term-mark{background:#3a1b1d;color:#ffb4ab!important}
+.wb-term-msg.user .wb-term-body{background:#16303a;border-radius:14px;padding:9px 14px;color:#f2fbf9}
+.wb-term-msg.assistant .wb-term-body{color:#dcefec;padding-top:4px}
+.wb-term-prop{margin-top:10px;padding:10px 12px;border:1px solid #1f3a40;border-radius:10px;background:#0c1a20;gap:5px;font-size:13.5px}
+.wb-term-ok{color:#5eead4}.wb-term-ok button,.wb-term-ok button:hover{color:#9ff0e4}
+.wb-prompt{padding:10px 18px 16px;border-top:1px solid #1b3238;background:#0c161b}
+.wb-scope{margin-bottom:10px;font-size:13px}
+.wb-scope button{border-color:#23454d;color:#8fb0b5;padding:4px 12px}.wb-scope button:hover:not(:disabled){border-color:#2bb3a3;color:#fff}
+.wb-scope button.on{background:#163a40;border-color:#2bb3a3;color:#e6fbf8}
+.wb-prompt-row{align-items:center;background:#11242b;border:1px solid #23454d;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 6px 20px #0006}
+.wb-prompt-row:focus-within{border-color:#2bb3a3;box-shadow:0 0 0 3px #2bb3a326,0 6px 20px #0006}
+.wb-root .wb-prompt-row textarea{font-size:15px;color:#f2fbf9!important}.wb-root .wb-prompt-row textarea::placeholder{color:#6f9096}
+.wb-send{width:38px;height:38px;padding:0;border-radius:11px;border:0;background:#2bb3a3;color:#06201c;font-size:18px;font-weight:700}.wb-send:hover:not(:disabled){background:#4fd1c1}.wb-send:disabled{background:#1c3a40;color:#5f8a86;opacity:1}
+.wb-term-apply{background:#2bb3a3;border-color:#2bb3a3;color:#06201c;border-radius:8px;font-weight:600}.wb-term-apply:hover{background:#4fd1c1}
+
+.wb-root .wb-row>*{min-width:0}.wb-root .wb-group .wb-f{min-width:0}.wb-root .wb-group input:not([type=checkbox]):not([type=color]),.wb-root .wb-group select,.wb-root .wb-group textarea{max-width:100%;min-width:0;box-sizing:border-box}
+
+/* inspector: nothing may push past the panel edge; clear spacing between control rows */
+.wb-root fieldset.wb-group{min-width:0!important;width:100%;max-width:100%;box-sizing:border-box;margin:14px 0 0;padding:12px 12px 4px}
+.wb-root .wb-insp .wb-scroll{overflow-x:hidden}
+.wb-root .wb-group .wb-row{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 12px}
+.wb-root .wb-group .wb-row>.wb-f{margin:0}
+.wb-root .wb-group .wb-row>input:not([type=color]):not([type=checkbox]){flex:1 1 0;min-width:0}
+.wb-root .wb-group .wb-row>input[type=color]{flex:none}
+.wb-root .wb-group .wb-f{margin:0 0 12px}
+.wb-root .wb-group .wb-btn{min-width:34px;padding:6px 9px}
 `

@@ -49,6 +49,7 @@ export const Pages = contentCollection({
     { type: 'ui', name: 'aiAssistant', admin: { components: { Field: '/components/admin/ai/PageAssistant#PageAssistant' } } },
     { type: 'ui', name: 'pageContentCode', admin: { components: { Field: '/components/admin/wp/PageCodeEditor#PageCodeEditor' } } },
     { type: 'ui', name: 'pageCode', admin: { components: { Field: '/components/admin/wp/PageCode#PageCode' } } },
+    { name: 'hideContactBand', type: 'checkbox', label: 'Hide the "Contact us" form band', defaultValue: false, admin: { position: 'sidebar', description: 'Removes the contact form shown above the footer on standard pages.' } },
     {
       name: 'template',
       type: 'select',
