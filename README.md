@@ -1,6 +1,14 @@
-# AI Vastra — Next.js + Payload CMS
+# Website Builder — Next.js + Payload (backend) + own dashboard
 
-Website Builder — a dynamic CMS + site builder (Next.js 16 + Payload 3 + Postgres). One app: public site (ISR) + admin + database.
+A dynamic CMS + visual site builder (Next.js 16 + Payload 3 + Postgres). One app: public site (ISR) + our own admin dashboard + database.
+
+## Architecture (read this first)
+
+- **Payload is the backend only**: collections and fields, access control, auth and sessions, the REST API (`/api/*`), the database layer and migrations. **Payload's own admin UI is no longer used** — its routes were removed.
+- **The admin is our own app** at `/admin`, in the `src/app/(dash)` route group (`src/components/dash/*`, `src/lib/dash/*`): dashboard home, list/edit screens for every collection, media gallery, SEO and site tools, AI settings. It talks to Payload through the REST API and the Local API, and is gated by `requireStaff()` (`src/lib/dash/session.ts`).
+- **Visual builder** at `/admin/builder?c=<collection>&id=<id>` (`src/components/admin/builder/*`): click-to-edit page/post builder with a Styles panel, element-level text/CSS/image controls, SEO editor and an AI assistant (chat dock + ask-bar). Section previews render through `/section-preview`.
+- **AI assistant** (`src/lib/ai/*`, `/api/av/ai/*`): provider/model/keys are stored encrypted in Settings → AI assistant; it can edit sections, fields, page-level overrides (`domEdits`) and create images (saved to the media library).
+- Do **not** add Payload admin components or `importMap` entries; build screens under `(dash)`.
 
 ## Design layer (visual only)
 
@@ -8,7 +16,7 @@ Website Builder — a dynamic CMS + site builder (Next.js 16 + Payload 3 + Postg
 
 ## Run everything (site + admin) with one command
 
-Payload is embedded in Next.js, so ONE process serves the public site (`/`) and the CMS admin (`/admin`).
+Payload runs inside Next.js as the backend, so ONE process serves the public site (`/`), the API and our admin dashboard (`/admin`).
 
 | Command | What it does |
 |---|---|
@@ -30,7 +38,7 @@ pnpm install
 pnpm docker:up        # Postgres 16 on 127.0.0.1:5443 (separate from propicly's 5442)
 pnpm import:wp        # FULL WordPress import (needs seed/wp-full.json, see below)
 # or: pnpm seed:reset # small demo dataset with generated placeholder images
-pnpm dev              # http://localhost:3100  ·  admin: http://localhost:3100/admin
+pnpm dev              # http://localhost:3100  ·  dashboard: http://localhost:3100/admin
 ```
 
 Seed logins (password `Admin123!`): `admin@websitebuilder.test` · `seo@websitebuilder.test` · `editor@websitebuilder.test`
@@ -40,7 +48,6 @@ Seed logins (password `Admin123!`): `admin@websitebuilder.test` · `seo@websiteb
 | `pnpm dev / build / start` | Next.js (port 3100) |
 | `pnpm seed` / `seed:reset` | Seed if empty / wipe + seed |
 | `pnpm generate:types` | Regenerate `src/payload-types.ts` after changing collections |
-| `pnpm generate:importmap` | After adding/changing admin components |
 | `pnpm docker:up / down / reset` | Postgres container |
 
 ## Importing the WordPress site
@@ -87,8 +94,8 @@ theme scripts are loaded after hydration (`ThemeScripts`) and two upstream bugs 
 | Breadcrumb NavXT / LuckyWP TOC | `Breadcrumbs` component / `Toc` from headings |
 | Contact Form 7 / Mailchimp | `forms` + `form-submissions` (form builder); Mailchimp = TODO |
 | Insert Headers & Footers | Site settings → *Scripts & robots* |
-| Classic Editor | Lexical rich-text editor |
-| WP Admin dashboard | Custom dashboard + **SEO audit** (`/admin/seo-audit`) |
+| Classic Editor | Dashboard **Editor** tab (Visual / Text, permalink, Publish box) + visual builder; bodies are HTML in `contentHtml` |
+| WP Admin dashboard | Our own dashboard home (`/admin`) + **SEO audit** (`/admin/seo-audit`) |
 
 ## URLs (kept identical to WordPress)
 
@@ -103,7 +110,7 @@ Public paths always end in `/` (see `src/proxy.ts`); `/api` and `/admin` are unt
 
 ## Storage
 
-Media goes to `./media` (gitignored). To move to Cloudflare R2 later see `src/storage.ts` (`@payloadcms/storage-s3`).
+Uploaded media goes to `./media` (gitignored); imported WordPress images are Media records pointing at `/wp-content/uploads/…`. To move to Cloudflare R2 later see `src/storage.ts` (`@payloadcms/storage-s3`).
 The 8.8 GB WordPress `.wpress` archive is **not** in this repo (kept at `~/Projects/_wp-archive/`).
 
 ## Going live checklist
@@ -123,16 +130,17 @@ Last full run (local vs live, 183 URLs): 0 status/redirect/title/H1 differences;
 Still to do: connect R2 + move images into the Media library, add analytics (Site settings → Scripts), final DNS/redirect cutover.
 
 ## Admin ↔ WordPress parity (what lives where)
-- **Edit screens** (`src/components/admin/wp/*`): Publish box, Permalink, Categories/Tags, Screen Options + Help (`EditTop`), and for pages a read-only **Page code** box (`PageCode`, `/api/av/page-code`) showing the Next.js files that render the page's template.
-- **Body editor**: TinyMCE (Visual/Text + Add Media), self-hosted from `public/tinymce` (copied by `pnpm tinymce:copy`, runs on install and in the Docker build). Bodies are HTML in `contentHtml`; the old Lexical `content` is a hidden fallback.
-- **List screens**: status links, bulk actions, Quick Edit, Screen Options, real Trash (soft delete: Restore / Delete permanently).
+- **Dashboard** (`src/app/(dash)`): overview with counters, SEO health, drafts and sitemap; collection lists with search, status filters and trash; **Media Library** as a WordPress-style gallery (attachment details: alt, title, caption, description, URL, bulk delete, drag-and-drop upload).
+- **Posts / pages**: opening one shows tabs — Preview, **Editor** (title, permalink, Visual/Text, Publish box, categories), Settings & SEO (Rank Math-style: keywords, SERP preview, schema, social), Page data and **Code** (editable body HTML). *Edit in builder* opens the visual builder.
+- **Visual builder**: section Styles panel (layout, background, text, border/shadow, animations, visibility, custom CSS), element text/image/link controls, AI chat and ask-bar with Undo, media-library picker.
+- **List screens**: status links, bulk actions, real Trash (soft delete: Restore / Delete permanently).
 - **Redirections**: matched in `src/proxy.ts` via `/api/av/redirect` so 301/302/307/410/451 are sent with their exact status (rules cached 15 s, cleared on change).
 - **Sitemaps**: Rank Math style — `/sitemap_index.xml`, `/post-sitemap.xml`, `/post-sitemap2.xml`… split by *Links per sitemap*, with images (`src/app/(frontend)/api/av/sitemap`).
 - **Contact forms**: Messages tab, confirmation type/redirect, and Additional settings (`demo_mode`, `skip_mail`, `subscribers_only`) are applied (`src/hooks/formSettings.ts`, `FormRenderer`).
-- **Tools**: Backups (JSON + media .tar.gz when local files exist), Site Health, Cache.
-- **Comments**: `comments` collection (pending / approved / spam / trash, threaded). Public submit/list API `/api/av/comment` (honeypot, time trap, rate limit, duplicate check, WordPress moderation rules). Rendered on posts by `components/Comments*.tsx`. Settings in Plugin settings → Discussion (default **off**, same as the original site; per-post override in the post's Discussion box).
-- **Other screens**: Settings → Permalinks (read-only: structure is fixed to WordPress's), Appearance → Widgets (hub to each widget area), Tools → Export & Import (JSON, matched by slug).
+- **Tools**: Backups, Site Health, Cache, Analytics, Broken links, SEO bulk edit, Permalinks (read-only), Export & Import (JSON, matched by slug).
+- **Comments**: `comments` collection (pending / approved / spam / trash, threaded). Public submit/list API `/api/av/comment` (honeypot, time trap, rate limit, duplicate check, WordPress moderation rules).
 - **Not built**: WordPress plugin/theme install screens.
+- **Local media**: `pnpm import:local-media` adds the files already under `public/wp-content/uploads` to the Media Library (idempotent).
 
 ## Deploying a test copy safely (no indexing, no side effects)
 
@@ -165,5 +173,7 @@ pnpm payload migrate        # applies the new migrations
 pnpm seo:rescore            # stores the SEO score for existing content (list column / filters)
 pnpm media:regenerate       # only after media files are local: builds the new medium/large sizes
 ```
+
+**Database changes since the last migration** (add a migration before deploying): `pages.domEdits`, `pages.hideContactBand`, `media.title`/`media.description`, and the extra `style` group fields on every block. Run `pnpm migrate:create <name>`.
 
 Scheduled publishing needs the app server to stay running (built-in job runner, `JOBS_AUTORUN`).
