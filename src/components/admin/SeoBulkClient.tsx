@@ -64,7 +64,7 @@ export function SeoBulkClient() {
                 <td><a href={`/admin/collections/${coll}/${r.id}`}>{r.title || '(no title)'}</a><small>/{r.slug}/</small></td>
                 <td>{typeof r.seoScore === 'number' ? <span className={`seo-badge ${r.seoScore >= 80 ? 'good' : r.seoScore >= 50 ? 'ok' : 'bad'}`}>{r.seoScore}</span> : <span className="seo-badge none">N/A</span>}</td>
                 <td><input value={v.focusKeyword} onChange={(e) => set(r, 'focusKeyword', e.target.value)} /></td>
-                <td><input value={v.title} placeholder={`${r.title} - AI Vastra`} onChange={(e) => set(r, 'title', e.target.value)} /><small className={v.title.length > 60 ? 'over' : ''}>{v.title.length}/60</small></td>
+                <td><input value={v.title} placeholder={r.title} onChange={(e) => set(r, 'title', e.target.value)} /><small className={v.title.length > 60 ? 'over' : ''}>{v.title.length}/60</small></td>
                 <td><textarea rows={2} value={v.description} onChange={(e) => set(r, 'description', e.target.value)} /><small className={v.description.length > 160 ? 'over' : ''}>{v.description.length}/160</small></td>
                 <td style={{ textAlign: 'center' }}><input type="checkbox" checked={v.noindex} onChange={(e) => set(r, 'noindex', e.target.checked)} /></td>
               </tr>

@@ -11,7 +11,7 @@ export const AutoLinks: CollectionConfig = {
   access: { read: () => true, create: canEditSEO, update: canEditSEO, delete: canEditSEO },
   hooks: { afterChange: [({ doc }) => { bustAutoLinks(); try { revalidatePath('/', 'layout') } catch { /* outside a request */ } return doc }], afterDelete: [() => bustAutoLinks()] },
   fields: [
-    { name: 'keyword', type: 'text', required: true, admin: { description: 'Comma-separate variants: "virtual try-on, virtual tryon"' } },
+    { name: 'keyword', type: 'text', required: true, admin: { description: 'Comma-separate variants: "web design, website design"' } },
     { name: 'url', type: 'text', required: true, admin: { description: 'Path like /virtual-try-on/ or a full URL' } },
     { type: 'row', fields: [
       { name: 'active', type: 'checkbox', defaultValue: true },

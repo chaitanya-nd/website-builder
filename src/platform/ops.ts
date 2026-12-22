@@ -47,7 +47,7 @@ const usesS3 = (t: Tenant) => { try { return Boolean(JSON.parse(decrypt(t.secret
 
 async function backupMedia(t: Tenant, dest: string): Promise<string | null> {
   const f = `${dest}.media.tgz`
-  if (t.external) return null // AI Vastra's media lives in the main app's media folder / storage; back that up with the main app
+  if (t.external) return null // an external site's media lives with that site; back it up there
   if (usesS3(t)) {
     const tmp = fs.mkdtempSync(path.join(path.dirname(f), 'm-'))
     try { await bucketToDir(t.slug, tmp); await run('tar', ['czf', f, '-C', tmp, '.']) } finally { fs.rmSync(tmp, { recursive: true, force: true }) }

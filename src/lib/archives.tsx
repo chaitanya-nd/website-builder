@@ -1,13 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
-import { BodyClass } from '@/components/theme/BodyClass'
-import { ListingPage } from '@/components/theme/pages/Listing'
-import { BlogIndex } from '@/components/theme/pages/BlogIndex'
+import { PostIndex } from '@/components/PostIndex'
 import { Pagination } from '@/components/Pagination'
 import { PostCard } from '@/components/PostCard'
 import { findMany, findTerm, getClient, getGlobalContent, getPluginSettings, getSettings } from '@/lib/data'
-import { BlogCard } from '@/components/theme/BlogCards'
 import { JsonLd } from '@/components/JsonLd'
 import { buildMetadata } from '@/lib/seo'
 import { getPath, SITE_URL } from '@/lib/urls'
@@ -50,8 +47,7 @@ export async function ArchivePage({ type, slug, rest }: { type: string; slug: st
   const found = await load(type, slug)
   if (!found) notFound()
   const { cfg, term } = found
-  if (cfg.kind) return <><BodyClass classes="archive tax-category" /><ListingPage kind={cfg.kind as 'case' | 'guide' | 'update'} term={term} gc={await getGlobalContent()} /></>
-  if (type === 'category') return <><BodyClass classes="archive category blog" /><BlogIndex gc={await getGlobalContent()} page={page} term={term} basePath={getPath('categories', term)} /></>
+  if (type === 'category') return <PostIndex page={page} term={term} basePath={getPath('categories', term)} />
   const where = { [cfg.field]: cfg.field === 'category' ? { equals: term.id } : { in: [term.id] } }
   const res = await findMany(cfg.items as any, { where, limit: Math.max(1, Number((await getPluginSettings())?.postsPerPage) || 9), page })
   if (page > 1 && res.docs.length === 0) notFound()
@@ -99,28 +95,15 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 
 function PostGrid({ title, intro, docs, page, totalPages, base, head }: { title: string; intro?: string; docs: any[]; page: number; totalPages?: number; base: string; head?: React.ReactNode }) {
   return (
-    <>
-      <section id="main-heading">
-        <div className="container">
-          {head}
-          <div className="inr-bnr-title"><h1>{title}</h1></div>
-          {intro && <p>{intro}</p>}
-        </div>
-      </section>
-      <main className="blog-main-layout">
-        <div className="container">
-          <div className="blog-grid" id="blog-posts-container">
-            {docs.length ? docs.map((p: any) => <BlogCard key={p.id} p={p} />) : <p className="no-articles">No articles found.</p>}
-          </div>
-          {(totalPages ?? 1) > 1 && (
-            <div className="ui-view-more-row" style={{ gap: 12 }}>
-              {page > 1 && <a className="ui-view-more-btn" href={page === 2 ? base : `${base}page/${page - 1}/`} rel="prev">Newer</a>}
-              {page < (totalPages ?? 1) && <a className="ui-view-more-btn" href={`${base}page/${page + 1}/`} rel="next">View More</a>}
-            </div>
-          )}
-        </div>
-      </main>
-    </>
+    <div className="container sec cms">
+      {head}
+      <h1>{title}</h1>
+      {intro && <p className="lead">{intro}</p>}
+      <div className="grid g3">
+        {docs.length ? docs.map((p: any) => <PostCard key={p.id} doc={p} collection="posts" />) : <p>No articles found.</p>}
+      </div>
+      <Pagination page={page} totalPages={totalPages ?? 1} basePath={base} />
+    </div>
   )
 }
 
@@ -137,7 +120,7 @@ export async function authorMetadata(slug: string, rest?: string[]): Promise<Met
   if (!u) return {}
   const page = parsePage(rest) ?? 1
   const settings = await getSettings()
-  const md = buildMetadata({ collection: 'pages', doc: { title: `${u.name}, Author at ${settings.siteName || 'AI Vastra'}`, slug: `author/${u.slug}`, excerpt: u.bio || undefined, meta: { title: `${u.name}, Author at ${settings.siteName || 'AI Vastra'}` } }, settings })
+  const md = buildMetadata({ collection: 'pages', doc: { title: `${u.name}, Author at ${settings.siteName || 'Site'}`, slug: `author/${u.slug}`, excerpt: u.bio || undefined, meta: { title: `${u.name}, Author at ${settings.siteName || 'Site'}` } }, settings })
   return { ...md, alternates: { canonical: `${SITE_URL}/author/${u.slug}/${page > 1 ? `page/${page}/` : ''}` }, ...(page > 1 ? { robots: { index: false, follow: true } } : {}) }
 }
 
@@ -155,11 +138,10 @@ export async function AuthorArchive({ slug, rest }: { slug: string; rest?: strin
   const sameAs = [u.website, u.twitter, u.linkedin].filter(Boolean)
   return (
     <>
-      <BodyClass classes={`archive author author-${u.slug} blog`} />
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: u.name, jobTitle: u.jobTitle || undefined, description: u.bio || undefined, image: avatar || undefined, url: `${SITE_URL}${base}`, sameAs: sameAs.length ? sameAs : undefined, worksFor: { '@id': `${SITE_URL}/#organization` } } }} />
       <PostGrid
         title={u.name}
-        intro={u.bio || (u.jobTitle ? `${u.jobTitle} at AI Vastra.` : undefined)}
+        intro={u.bio || (u.jobTitle ? u.jobTitle : undefined)}
         docs={res.docs}
         page={page}
         totalPages={res.totalPages}
@@ -193,7 +175,6 @@ export async function DateArchive({ segments, page }: { segments: string[]; page
   if (!res.totalDocs || (page > 1 && !res.docs.length)) notFound()
   return (
     <>
-      <BodyClass classes="archive date blog" />
       <PostGrid title={`Archives: ${d.label}`} docs={res.docs} page={page} totalPages={res.totalPages} base={d.base} />
     </>
   )

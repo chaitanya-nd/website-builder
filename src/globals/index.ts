@@ -41,7 +41,7 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'General',
           fields: [
-            { name: 'siteName', type: 'text', required: true, defaultValue: 'AI Vastra' },
+            { name: 'siteName', type: 'text', required: true, defaultValue: 'My Website' },
             { name: 'tagline', type: 'text' },
             { name: 'logo', type: 'upload', relationTo: 'media' },
             { name: 'favicon', type: 'upload', relationTo: 'media' },
@@ -86,7 +86,7 @@ export const SiteSettings: GlobalConfig = {
           label: 'Global Meta',
           fields: [
             { name: 'separator', type: 'select', label: 'Separator Character', defaultValue: '-', options: [{ label: '-', value: '-' }, { label: '–', value: '–' }, { label: '—', value: '—' }, { label: '·', value: '·' }, { label: '•', value: '•' }, { label: '|', value: '|' }, { label: '»', value: '»' }, { label: '~', value: '~' }], admin: { description: 'Used where a title template contains %sep%.' } },
-            { name: 'titleTemplate', type: 'text', label: 'Fallback title template', defaultValue: '%s - AI Vastra', admin: { description: '%s is replaced by the page title. Used when no per-type template is set.' } },
+            { name: 'titleTemplate', type: 'text', label: 'Fallback title template', defaultValue: '%s - My Website', admin: { description: '%s is replaced by the page title. Used when no per-type template is set.' } },
             { name: 'defaultDescription', type: 'textarea', label: 'Default meta description' },
             { name: 'robotsGlobal', type: 'select', label: 'Robots Meta', hasMany: true, options: robotsOptions, admin: { description: 'Applied to every page that has no more specific setting.' } },
             { name: 'defaultOgImage', type: 'upload', relationTo: 'media', label: 'OpenGraph Thumbnail', admin: { description: 'Used when a page has no social image.' } },
@@ -321,7 +321,7 @@ export const Navigation: GlobalConfig = {
               ],
             },
             { name: 'legalLinks', type: 'array', fields: [menuLink] },
-            { name: 'copyright', type: 'text', defaultValue: '© {year} AI Vastra. All rights reserved.' },
+            { name: 'copyright', type: 'text', defaultValue: '© {year} My Website. All rights reserved.' },
           ],
         },
       ],
@@ -432,7 +432,7 @@ export const PluginSettings: GlobalConfig = {
           { name: 'dateArchives', type: 'checkbox', label: 'Enable date archives (/2026/ and /2026/11/)', defaultValue: true, admin: { description: 'Always noindex, as in Rank Math.' } },
           { name: 'authorArchives', type: 'checkbox', label: 'Enable author archives (/author/name/)', defaultValue: true },
           { name: 'newsSitemap', type: 'checkbox', label: 'News sitemap (/news-sitemap.xml)', defaultValue: false, admin: { description: 'Posts published in the last 48 hours, for Google News publishers.' } },
-          { name: 'newsPublicationName', type: 'text', label: 'News publication name', defaultValue: 'AI Vastra', admin: { condition: (_: any, s: any) => Boolean(s?.newsSitemap) } },
+          { name: 'newsPublicationName', type: 'text', label: 'News publication name', defaultValue: 'My Website', admin: { condition: (_: any, s: any) => Boolean(s?.newsSitemap) } },
           { name: 'videoSitemap', type: 'checkbox', label: 'Video sitemap (/video-sitemap.xml)', defaultValue: false, admin: { description: 'Posts with an embedded YouTube / Vimeo video or a Video schema.' } },
         ] },
       ],

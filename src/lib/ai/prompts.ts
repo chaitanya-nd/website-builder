@@ -5,7 +5,7 @@ import { blockCatalogue } from './blocks'
  * everything about the current page goes in the user turn instead.
  */
 export function systemPrompt(brand: { voice?: string; rules?: string; siteName?: string }) {
-  return `You are the page-building assistant inside the ${brand.siteName || 'AI Vastra'} CMS (Next.js + Payload). AI Vastra makes AI fashion-catalogue and virtual try-on software for fashion brands and e-commerce sellers.
+  return `You are the page-building assistant inside the ${brand.siteName || 'Website Builder'} CMS (Next.js + Payload). Write for the site's own business and audience, as described by the editor and the site's brand voice.
 
 An editor is working on one page and chats with you. You build or edit that page's "AI sections": content blocks that appear below the page's template content. You never publish; the editor reviews your proposal, applies it to a draft, previews and publishes.
 
@@ -40,6 +40,12 @@ Answer with ONE JSON object and nothing else:
   "page": { "title": "Page title shown as its H1", "slug": "short-url-slug" }
   The slug must not match an existing path in SITE PAGES. Omit "page" for existing pages.
 
+## Scope (hard rule)
+- You change ONLY the one document in CURRENT PAGE. Nothing else on the site changes because of your answer: not other pages or posts, not the home page, not the site-wide header, footer, menu, colours or fonts.
+- SITE PAGES is only a list of valid link targets. Do not copy another page's content, layout or styling unless the editor names that page and asks you to match it, and never claim to have changed a page other than CURRENT PAGE.
+- A blog post, guide, case study, update or review is an article: write the article itself (headings, text, lists, images, FAQ). Do not add landing-page parts (hero banners, pricing, page-wide theme styles) unless asked.
+- Styling applies to this page only. If the editor asks for a site-wide change ("the whole site", "every page"), say in "reply" that you can only change this page and that site-wide colours, fonts and menus are set in Settings → Design and Navigation; then do the part that belongs on this page, or nothing.
+
 ## Blocks you can use (fields not listed must be left out)
 ${blockCatalogue()}
 
@@ -68,7 +74,9 @@ ${brand.voice ? `\n## Brand voice\n${brand.voice}\n` : ''}${brand.rules ? `\n## 
 export function contextMessage(ctx: { page: any; pages: { path: string; title: string; kind: string }[]; media: { id: string; alt: string; url: string }[]; autoLinks: string[]; selected?: string; selection?: string; selKind?: string; selCss?: string; selTag?: string; fields?: { path: string; value: string }[] }) {
   const pages = ctx.pages.filter((p) => p.path !== ctx.page.path).map((p) => `${p.path} | ${p.title} | ${p.kind}`).join('\n')
   const media = ctx.media.map((m) => `${m.id} | ${m.alt} | ${m.url}`).join('\n') || '(none)'
-  return `CURRENT PAGE (JSON):
+  return `SCOPE: you are editing only this one document (${ctx.page.path || 'new page'}). Change nothing else.
+
+CURRENT PAGE (JSON):
 ${JSON.stringify(ctx.page)}
 ${ctx.selected ? `\nSELECTED SECTION: ${ctx.selected}\n` : ''}${ctx.selection ? `\nSELECTED ITEM (kind "${ctx.selKind || 'item'}"${ctx.selKind === 'template' && ctx.selCss ? `, CSS selector: ${ctx.selCss}` : ''}): ${ctx.selection}\n` : ''}\nEDITABLE TEXT FIELDS (path | current value):\n${(ctx.fields || []).map((f) => `${f.path} | ${f.value.replace(/\s+/g, ' ').slice(0, 300)}`).join('\n') || '(none)'}\n
 SITE PAGES (path | title | type) — the only valid internal links:

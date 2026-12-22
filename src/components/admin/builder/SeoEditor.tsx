@@ -135,7 +135,7 @@ export function SeoEditor({ doc, collection, meta, onMeta, html, pick, FieldsFor
 
       {tab === 'general' && (
         <div className="seo-body">
-          <div className="f"><label className="l">Focus keyword</label><input value={m.focusKeyword ?? ''} onChange={(e) => onMeta({ focusKeyword: e.target.value })} placeholder="e.g. kurta virtual try-on" /><small className="h">The main phrase this page should rank for. Scored live below.</small></div>
+          <div className="f"><label className="l">Focus keyword</label><input value={m.focusKeyword ?? ''} onChange={(e) => onMeta({ focusKeyword: e.target.value })} placeholder="e.g. handmade ceramic mugs" /><small className="h">The main phrase this page should rank for. Scored live below.</small></div>
           <div className="f"><label className="l">Secondary keywords</label><input value={m.secondaryKeywords ?? ''} onChange={(e) => onMeta({ secondaryKeywords: e.target.value })} placeholder="comma separated" /></div>
           <div className="seo-dev"><button type="button" className={device === 'desktop' ? 'on' : ''} onClick={() => setDevice('desktop')}>Desktop</button><button type="button" className={device === 'mobile' ? 'on' : ''} onClick={() => setDevice('mobile')}>Mobile</button></div>
           <div className={`serp ${device}`}>

@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const atom = /\/atom$/.test(src)
   src = src.replace(/\/(atom|rss2?)$/, '').replace(/\/feed$/, '')
   const s: any = await getSettings()
-  const site = s.siteName || 'AI Vastra'
+  const site = s.siteName || 'Website Builder'
   const feed = await build(src, site, s)
   if (!feed) return new Response('Not found', { status: 404 })
   const self = `${SITE_URL}${feed.self}`

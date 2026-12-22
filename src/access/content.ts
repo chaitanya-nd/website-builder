@@ -54,7 +54,7 @@ export const notifyReview = (slug: string): CollectionAfterChangeHook => async (
   try {
     const eds = await req.payload.find({ collection: 'users', where: { role: { in: ['admin', 'editor'] } }, depth: 0, limit: 50, overrideAccess: true })
     const to = (eds.docs as any[]).map((u) => u.email).filter(Boolean)
-    if (to.length) void req.payload.sendEmail({ to, subject: `[AI Vastra] Pending review: “${doc.title}”`, text: `${(req.user as any)?.name || 'A contributor'} submitted “${doc.title}” for review.\n\n${SITE_URL}/admin/collections/${slug}/${doc.id}` }).catch(() => {})
+    if (to.length) void req.payload.sendEmail({ to, subject: `[CMS] Pending review: “${doc.title}”`, text: `${(req.user as any)?.name || 'A contributor'} submitted “${doc.title}” for review.\n\n${SITE_URL}/admin/collections/${slug}/${doc.id}` }).catch(() => {})
   } catch { /* never block */ }
   return doc
 }

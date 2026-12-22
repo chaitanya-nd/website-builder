@@ -15,7 +15,7 @@ type Proposal = { sessionId: string | number; action: 'none' | 'append' | 'repla
 type Msg = { role: 'user' | 'assistant'; text: string; history?: string; proposal?: Proposal; error?: boolean; applied?: boolean }
 
 const QUICK_NEW = [
-  'Build a landing page for our AI virtual try-on for Shopify fashion stores',
+  'Build a landing page for my new product',
   'Build a page explaining how AI model photos replace studio shoots, for marketplace sellers',
   'Build a use-case page for jewellery brands',
 ]

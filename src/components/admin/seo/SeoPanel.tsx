@@ -28,7 +28,7 @@ export function SeoPanel() {
   const html = String(v('contentHtml') || '')
   const keyword = String(v('meta.focusKeyword') || '').trim()
   const secondary = String(v('meta.secondaryKeywords') || '').split(',').map((s) => s.trim()).filter(Boolean)
-  const seoTitle = String(v('meta.title') || '') || (title ? `${title} - AI Vastra` : '')
+  const seoTitle = String(v('meta.title') || '') || title
   const description = String(v('meta.description') || '') || stripHtml(String(v('excerpt') || '')).slice(0, 160)
   // Form state stores an array field as a row count; the rows live under `breadcrumbs.<n>.url`.
   const crumbRows = Number(v('breadcrumbs')) || 0
@@ -129,7 +129,7 @@ export function SeoPanel() {
             <button type="button" className={device === 'mobile' ? 'on' : ''} onClick={() => setDevice('mobile')}>Mobile</button>
           </div>
           <div className={`serp ${device}`}>
-            <div className="serp-site"><span className="serp-fav">A</span><div><b>AI Vastra</b><small>{cut(url.replace(/^https?:\/\//, '').replace(/\/$/, '').split('/').join(' › '), device === 'mobile' ? 40 : 70)}</small></div></div>
+            <div className="serp-site"><span className="serp-fav">A</span><div><b>Your site</b><small>{cut(url.replace(/^https?:\/\//, '').replace(/\/$/, '').split('/').join(' › '), device === 'mobile' ? 40 : 70)}</small></div></div>
             <a className="serp-title">{cut(seoTitle || 'Add a title', device === 'mobile' ? 78 : 60)}</a>
             <p className="serp-desc">{cut(description || 'Add a meta description so Google shows your own summary here.', device === 'mobile' ? 120 : 160)}</p>
           </div>

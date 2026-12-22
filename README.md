@@ -10,10 +10,6 @@ A dynamic CMS + visual site builder (Next.js 16 + Payload 3 + Postgres). One app
 - **AI assistant** (`src/lib/ai/*`, `/api/av/ai/*`): provider/model/keys are stored encrypted in Settings → AI assistant; it can edit sections, fields, page-level overrides (`domEdits`) and create images (saved to the media library).
 - Do **not** add Payload admin components or `importMap` entries; build screens under `(dash)`.
 
-## Design layer (visual only)
-
-`src/app/(frontend)/design.css` + `src/components/theme/DesignMotion.tsx` apply the dark "Midnight" interface to every page: floating pill navigation, aurora glows, glass cards with a cursor spotlight, huge display type, scroll-reveal motion and a scroll progress bar. They never change text, headings or markup, so SEO is untouched. Colours, radii and fonts are tokens at the top of `design.css`. To go back to the original WordPress look, remove the `design.css` import and `<DesignMotion />` in `src/app/(frontend)/layout.tsx`.
-
 ## Platform mode — many clients from one codebase
 
 Set `PLATFORM_ENABLED=true` (see `.env.example`) and open **`/platform`**: the superadmin console. It has its own database (`PLATFORM_DATABASE_URL`) and does not use Payload.
@@ -36,7 +32,7 @@ Payload runs inside Next.js as the backend, so ONE process serves the public sit
 | `make up` | **Everything in Docker** (Postgres + site + admin): migrates the DB, builds on first start, then serves on `:3100` |
 | `make logs` / `make down` | Follow logs / stop (data kept) |
 | `make build` | Rebuild the image and recreate the container (use after code changes) |
-| `make import` / `make seed` | Load the WordPress export / demo data into the running container, then clear the page cache |
+| `make seed` | Load the demo content into the running container, then clear the page cache |
 | `make reset` | DANGER: delete DB + media volumes |
 
 Deploy on a server: copy `.env.example` to `.env`, set `PAYLOAD_SECRET`, `REVALIDATE_SECRET`, `POSTGRES_PASSWORD`, `NEXT_PUBLIC_SITE_URL`, `SITE_ENV=staging|production`, then `make up`. Put a reverse proxy (Caddy/nginx) with TLS in front of port 3100. The first start takes a few minutes (it builds); restarts are fast.
@@ -47,8 +43,7 @@ Deploy on a server: copy `.env.example` to `.env`, set `PAYLOAD_SECRET`, `REVALI
 cp .env.example .env
 pnpm install
 pnpm docker:up        # Postgres 16 on 127.0.0.1:5443 (separate from propicly's 5442)
-pnpm import:wp        # FULL WordPress import (needs seed/wp-full.json, see below)
-# or: pnpm seed:reset # small demo dataset with generated placeholder images
+pnpm seed:reset       # loads neutral demo content (users, posts, pages, images)
 pnpm dev              # http://localhost:3100  ·  dashboard: http://localhost:3100/admin
 ```
 
@@ -57,63 +52,15 @@ Seed logins (password `Admin123!`): `admin@websitebuilder.test` · `seo@websiteb
 | Command | What |
 |---|---|
 | `pnpm dev / build / start` | Next.js (port 3100) |
-| `pnpm seed` / `seed:reset` | Seed if empty / wipe + seed |
 | `pnpm generate:types` | Regenerate `src/payload-types.ts` after changing collections |
+| `pnpm seed` / `seed:reset` | Seed if empty / wipe + seed |
 | `pnpm docker:up / down / reset` | Postgres container |
 
-## Importing the WordPress site
+## Demo content
 
-```bash
-pnpm extract:wp ~/Projects/_wp-archive/*.wpress   # → seed/wp-full.json (reads only database.sql)
-pnpm import:wp                                                          # wipes the local DB, then imports everything
-```
+`pnpm seed` loads neutral demo data (3 users, 4 generated placeholder images, 3 categories, 4 posts, a contact form and Home / About / Contact / Blog pages, with a menu) into an empty database; `pnpm seed:reset` wipes the content first. It is generic "My Website" content: replace it with your own.
 
-Imports all posts/pages/guides/cases/updates/reviews with Rank Math SEO (title, description, focus keyword, robots, custom JSON-LD),
-FAQs, categories/tags (hierarchy), authors, menus, redirects, page parents and original ACF values (`legacyFields`).
-**No media is copied**: featured/inline images keep pointing at `/wp-content/uploads/…` until R2 is connected.
-Page sections that were raw ACF HTML come in as editable **Custom HTML** blocks (unstyled until the theme CSS is ported).
-After importing while `pnpm dev` is running, clear Next's cache: `POST /api/revalidate` with header `x-revalidate-secret` and `{"tag":"globals"}`.
-
-## Page templates (WordPress theme → React)
-
-The WordPress theme's own CSS/JS is reused (`pnpm port:theme <archive>` → `theme.css`, `public/theme/js/*`; images stay on the live site), so pages look like today's site.
-Each page has a **Template** (sidebar) that decides its layout and which **ACF-style fields** show in the *Template fields* tab. Those fields are generated from the original ACF
-definitions (`scripts/gen-acf.py` → `src/acf/definitions.json` → `src/acf/build.ts`).
-
-| Template | Status |
-|---|---|
-| Front page, Category (8 landing pages), Pricing, Contact, About, Virtual try-on, AI showcase, Documentation hub, Case studies / Guides / Updates listings (+ their category archives), Default pages, Blog index + category archives, Single post / guide / case / update / review, Search, 404, **Shopify app, Marketplaces** | ✅ ported (`src/components/theme/pages/`) — every WordPress template now has a React port |
-
-The theme CSS is scoped by WordPress body classes (`page-template-shopify-page`, `single-case`, `blog`, …); `BodyClass` adds them per page.
-The Marketplaces template is only used by a **draft** page in WordPress; publish it in the admin when ready.
-
-Known intentional deviations: blog category tabs link to `/category/{slug}/` (static, crawlable) instead of `?cat_filter=`; "View More" is `/blog/page/N/` instead of AJAX;
-theme scripts are loaded after hydration (`ThemeScripts`) and two upstream bugs in `custom-scripts.js` are guarded by `scripts/port-theme.py`.
-
-## What replaced what (WordPress → here)
-
-| WordPress | Here |
-|---|---|
-| Posts / Pages / CPTs guide, case, update, review | Collections `posts pages guides cases updates reviews` (same URLs) |
-| ACF field groups + page templates | Page-builder **blocks** (`src/blocks/config.ts`, rendered in `components/Blocks.tsx`) |
-| ACF Options "Global Content" | Global `global-content` |
-| Menus | Global `navigation` (header w/ dropdowns, footer columns, legal) |
-| Rank Math (title/desc/OG/canonical/robots/schema) | `meta` tab on every doc (`@payloadcms/plugin-seo` + `src/fields/seo.ts`) |
-| Rank Math sitemap / robots / llms | `sitemap.xml`, `robots.txt`, `llms.txt` driven by Site settings |
-| EPS 301 Redirects | `redirects` collection + **auto-301 when a slug changes** |
-| Schema & Structured Data | Article/BlogPosting, FAQPage, BreadcrumbList, Organization, WebSite JSON-LD |
-| Breadcrumb NavXT / LuckyWP TOC | `Breadcrumbs` component / `Toc` from headings |
-| Contact Form 7 / Mailchimp | `forms` + `form-submissions` (form builder); Mailchimp = TODO |
-| Insert Headers & Footers | Site settings → *Scripts & robots* |
-| Classic Editor | Dashboard **Editor** tab (Visual / Text, permalink, Publish box) + visual builder; bodies are HTML in `contentHtml` |
-| WP Admin dashboard | Our own dashboard home (`/admin`) + **SEO audit** (`/admin/seo-audit`) |
-
-## URLs (kept identical to WordPress)
-
-`/` · `/{page}/` · `/{parent}/{child}/` · `/{post}/` · `/category/{slug}/` · `/tag/{slug}/` · `/blog/page/2/` ·
-`/guide/{slug}/` · `/case/{slug}/` · `/updates/{slug}/` · `/review/{slug}/` · `/guide-category|case-category|update-category/{slug}/` ·
-`/feed/` · `/sitemap.xml` · `/robots.txt` · `/llms.txt`.
-Public paths always end in `/` (see `src/proxy.ts`); `/api` and `/admin` are untouched. URL logic lives in `src/lib/urls.ts`.
+The site this builder was first used for (AI Vastra) lives in its own repo/folder with its own theme and content. This repo ships only the neutral **starter** theme (`src/themes/starter`); pages are built from the section library (blocks). `src/acf` still defines the legacy "template fields" columns on pages so existing databases keep working.
 
 ## Roles
 
@@ -121,8 +68,7 @@ Public paths always end in `/` (see `src/proxy.ts`); `/api` and `/admin` are unt
 
 ## Storage
 
-Uploaded media goes to `./media` (gitignored); imported WordPress images are Media records pointing at `/wp-content/uploads/…`. To move to Cloudflare R2 later see `src/storage.ts` (`@payloadcms/storage-s3`).
-The 8.8 GB WordPress `.wpress` archive is **not** in this repo (kept at `~/Projects/_wp-archive/`).
+Uploaded media goes to `./media` (gitignored). To move to Cloudflare R2 later see `src/storage.ts` (`@payloadcms/storage-s3`).
 
 ## Going live checklist
 
@@ -151,7 +97,6 @@ Still to do: connect R2 + move images into the Media library, add analytics (Sit
 - **Tools**: Backups, Site Health, Cache, Analytics, Broken links, SEO bulk edit, Permalinks (read-only), Export & Import (JSON, matched by slug).
 - **Comments**: `comments` collection (pending / approved / spam / trash, threaded). Public submit/list API `/api/av/comment` (honeypot, time trap, rate limit, duplicate check, WordPress moderation rules).
 - **Not built**: WordPress plugin/theme install screens.
-- **Local media**: `pnpm import:local-media` adds the files already under `public/wp-content/uploads` to the Media Library (idempotent).
 
 ## Deploying a test copy safely (no indexing, no side effects)
 

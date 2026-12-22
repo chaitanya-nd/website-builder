@@ -25,7 +25,8 @@ const items = async () => {
   const nav: any = await getNavigation()
   return ((nav.header ?? []) as any[]).flatMap((it) => {
     const l = resolveLink(it.link); if (!l) return []
-    const kids = (it.children ?? []).flatMap((c: any) => { const k = resolveLink(c.link); return k ? [{ label: String(c.link.label), href: k.href }] : [] })
+    const kids = (it.children ?? []).flatMap((c: any) => { const k = resolveLink(c.link); return k && String(c.link.label || '').trim() ? [{ label: String(c.link.label), href: k.href }] : [] })
+    if (!String(it.link.label || '').trim()) return []
     return [{ label: String(it.link.label), href: l.href, newTab: l.newTab, kids }]
   })
 }
@@ -42,9 +43,9 @@ export async function StarterHeader() {
         <input type="checkbox" id="st-toggle" className="st-toggle" aria-label="Menu" />
         <label htmlFor="st-toggle" className="st-burger" aria-hidden><i /><i /><i /></label>
         <nav className="st-nav" aria-label="Main">
-          {list.map((it: any) => it.kids.length ? (
-            <div key={it.label} className="st-dd"><a href={it.href}>{it.label}</a><div className="st-sub">{it.kids.map((k: any) => <a key={k.href + k.label} href={k.href}>{k.label}</a>)}</div></div>
-          ) : <a key={it.href + it.label} href={it.href} target={it.newTab ? '_blank' : undefined} rel={it.newTab ? 'noopener' : undefined}>{it.label}</a>)}
+          {list.map((it: any, i: number) => it.kids.length ? (
+            <div key={`${i}-${it.label}`} className="st-dd"><a href={it.href}>{it.label}</a><div className="st-sub">{it.kids.map((k: any, j: number) => <a key={`${j}-${k.href}`} href={k.href}>{k.label}</a>)}</div></div>
+          ) : <a key={`${i}-${it.href}`} href={it.href} target={it.newTab ? '_blank' : undefined} rel={it.newTab ? 'noopener' : undefined}>{it.label}</a>)}
           {btn && <a className="st-btn" href={btn.href}>{String(nav.headerButton?.label || 'Contact')}</a>}
         </nav>
       </div>
@@ -57,15 +58,15 @@ export async function StarterFooter() {
   const year = new Date().getFullYear()
   const legal = ((nav.legalLinks ?? []) as any[]).flatMap((it) => { const l = resolveLink(it.link); return l ? [{ label: String(it.link.label), href: l.href }] : [] })
   const cols = ((nav.footerColumns ?? []) as any[]).map((c) => ({ title: c.title, links: (c.links ?? []).flatMap((it: any) => { const l = resolveLink(it.link); return l ? [{ label: String(it.link.label), href: l.href }] : [] }) }))
-  const copy = String(nav.copyright || '© {year} {site}. All rights reserved.').replace('{year}', String(year)).replace('AI Vastra', s.siteName)
+  const copy = String(nav.copyright || '© {year} {site}. All rights reserved.').replace('{year}', String(year))
   return (
     <footer className="st-ftr">
       <div className="st-wrap">
         <div className="st-ftr-top">
           <div className="st-ftr-brand"><b>{s.siteName}</b>{s.tagline && <p>{s.tagline}</p>}{s.footerText && <p>{s.footerText}</p>}</div>
-          {cols.map((c) => <div key={c.title}><h4>{c.title}</h4>{c.links.map((l: any) => <a key={l.href + l.label} href={l.href}>{l.label}</a>)}</div>)}
+          {cols.map((c, ci) => <div key={`${ci}-${c.title}`}><h4>{c.title}</h4>{c.links.map((l: any, li: number) => <a key={`${li}-${l.href}`} href={l.href}>{l.label}</a>)}</div>)}
         </div>
-        <div className="st-ftr-bot"><span>{copy}</span><span>{legal.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}</span></div>
+        <div className="st-ftr-bot"><span>{copy}</span><span>{legal.map((l, li) => <a key={`${li}-${l.href}`} href={l.href}>{l.label}</a>)}</span></div>
       </div>
     </footer>
   )

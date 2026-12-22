@@ -12,7 +12,7 @@ import type { Driver } from './drivers/types'
 import { domainError, emailOk, getTenant, logEvent, publicUrl, slugError, type Plan, type Tenant } from './tenants'
 
 type Actor = { id: number; email: string }
-const OUTSIDE = 'This site (AI Vastra) runs outside the platform. Start, stop and deploy it the way you run the main app; the platform only watches it, backs it up and signs you in.'
+const OUTSIDE = 'This site runs outside the platform. Start, stop and deploy it the way you run the main app; the platform only watches it, backs it up and signs you in.'
 const externalDriver: Driver = {
   name: 'process',
   async init() { throw new Error(OUTSIDE) }, async start() { throw new Error(OUTSIDE) }, async stop() { throw new Error(OUTSIDE) }, async remove() { throw new Error(OUTSIDE) },
@@ -378,8 +378,10 @@ export function startScheduler() {
   globalThis.__wbSched.unref?.()
 }
 
-/** Lists the main app (AI Vastra) as client #1 so it appears in the console. The platform never starts, stops, upgrades or deletes it. */
+/** Optional: lists an existing site that runs outside the platform (set PLATFORM_HOME_SITE_NAME) so it appears in the console. The platform never starts, stops, upgrades or deletes it. */
 export async function ensureHomeSite() {
+  const name = process.env.PLATFORM_HOME_SITE_NAME?.trim()
+  if (!name) return
   if (await q1('select 1 from tenants where external=true')) return
   const db = (() => { try { return new URL(process.env.DATABASE_URL || '').pathname.slice(1) } catch { return '' } })()
   const port = Number(process.env.PORT || 3100)
@@ -387,9 +389,9 @@ export async function ensureHomeSite() {
   const plan = await q1<{ id: number }>("select id from plans where slug='enterprise' limit 1")
   const t = await q1<{ id: number }>(
     `insert into tenants (slug, name, plan_id, owner_email, owner_name, driver, port, db_name, db_user, site_url, version, secrets_enc, env, notes, status, external, source)
-     values ('aivastra','AI Vastra',$1,$2,'AI Vastra team','process',$3,$4,'',$5,$6,$7,'production','Client #1: the original site, run outside the platform.','active',true,'agency')
+     values ($8,$9,$1,$2,$9,'process',$3,$4,'',$5,$6,$7,'production','External site, run outside the platform.','active',true,'agency')
      on conflict (slug) do nothing returning id`,
-    [plan?.id ?? null, process.env.PLATFORM_ADMIN_EMAIL || 'admin@localhost', port, db || null, (process.env.NEXT_PUBLIC_SITE_URL || `http://localhost:${port}`).replace(/\/$/, ''), process.env.APP_VERSION || 'main', encrypt(JSON.stringify(secrets))],
+    [plan?.id ?? null, process.env.PLATFORM_ADMIN_EMAIL || 'admin@localhost', port, db || null, (process.env.NEXT_PUBLIC_SITE_URL || `http://localhost:${port}`).replace(/\/$/, ''), process.env.APP_VERSION || 'main', encrypt(JSON.stringify(secrets)), name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name],
   )
-  if (t) await logEvent(t.id, 'Registered as client #1. It runs outside the platform; the platform monitors it and can back it up.')
+  if (t) await logEvent(t.id, 'Registered as an external site. It runs outside the platform; the platform monitors it and can back it up.')
 }

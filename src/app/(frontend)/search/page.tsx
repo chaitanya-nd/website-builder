@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
-import { BodyClass } from '@/components/theme/BodyClass'
-import { BlogCard } from '@/components/theme/BlogCards'
+import { PostCard } from '@/components/PostCard'
 import { getClient, getSettings } from '@/lib/data'
 import { applyVars } from '@/lib/seo'
 
@@ -27,21 +26,14 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
     : { docs: [] as any[] }
   return (
     <>
-      <BodyClass classes="search search-results" />
-      <section id="main-heading">
-        <div className="container">
+      <div className="container sec cms">
           <h1>{q ? (res.docs.length ? `Search results for: ${q}` : `No results found for: ${q}`) : 'Search'}</h1>
-        </div>
-      </section>
-      <main className="blog-main-layout">
-        <div className="container">
           <form role="search" method="get" className="search-form" action="/search/" style={{ margin: '0 auto 24px', maxWidth: 520 }}>
             <input type="search" className="search-field" placeholder="Search articles…" name="s" defaultValue={q} />
             <input type="submit" className="search-submit" value="Search" />
           </form>
-          <div className="blog-grid">{res.docs.map((d: any) => <BlogCard key={d.id} p={d} />)}</div>
-        </div>
-      </main>
+          <div className="grid g3">{res.docs.map((d: any) => <PostCard key={d.id} doc={d} collection="posts" />)}</div>
+      </div>
     </>
   )
 }

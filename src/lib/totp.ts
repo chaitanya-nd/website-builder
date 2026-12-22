@@ -31,7 +31,7 @@ export function verifyTotp(secret: string, code: string) {
   const now = Math.floor(Date.now() / 30_000)
   return [-1, 0, 1].some((d) => { const exp = Buffer.from(hotp(key, now + d)); const got = Buffer.from(c); return exp.length === got.length && timingSafeEqual(exp, got) })
 }
-export const otpauthUri = (secret: string, account: string, issuer = 'AI Vastra CMS') =>
+export const otpauthUri = (secret: string, account: string, issuer = 'Website Builder CMS') =>
   `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`
 
 export const recoveryCodes = () => Array.from({ length: 8 }, () => randomBytes(5).toString('hex').replace(/(.{5})/, '$1-'))

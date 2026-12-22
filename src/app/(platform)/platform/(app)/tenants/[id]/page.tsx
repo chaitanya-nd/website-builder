@@ -40,7 +40,7 @@ export default async function TenantPage({ params, searchParams }: { params: Pro
 
       <div className="p-grid2">
         <div style={{ display: 'grid', gap: 18 }}>
-          {t.external && <div className="d-card"><h3>Client #1: runs outside the platform</h3><p style={{ color: 'var(--d-dim)', margin: 0 }}>The platform monitors AI Vastra, shows its usage, backs up its database and signs you in with “Open as support”. It never starts, stops, upgrades or deletes it: you run it as the main app.</p></div>}
+          {t.external && <div className="d-card"><h3>External site: runs outside the platform</h3><p style={{ color: 'var(--d-dim)', margin: 0 }}>The platform monitors this site, shows its usage, backs up its database and signs you in with “Open as support”. It never starts, stops, upgrades or deletes it: you run it yourself.</p></div>}
           {canOps && !t.external && (
             <div className="d-card"><h3>Actions</h3><div className="p-row">
               {live && <Op op="restart">Restart site</Op>}

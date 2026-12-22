@@ -32,7 +32,7 @@ export async function SitemapSettings(props: AdminViewServerProps) {
           sitemapSectionTerms: ps?.sitemapSectionTerms === true,
           authorArchives: ps?.authorArchives !== false,
           newsSitemap: Boolean(ps?.newsSitemap),
-          newsPublicationName: ps?.newsPublicationName || 'AI Vastra',
+          newsPublicationName: ps?.newsPublicationName || 'Website Builder',
           videoSitemap: Boolean(ps?.videoSitemap),
         }}
         typeIncluded={Object.fromEntries(['posts', 'pages', 'guides', 'cases', 'updates', 'reviews', 'categories', 'tags'].map((k) => [k, settings?.[k]?.inSitemap !== false]))}

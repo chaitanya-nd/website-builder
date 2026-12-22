@@ -72,7 +72,7 @@ export async function POST(req: Request) {
 
   if (status !== 'spam' && s.notify) {
     const to = s.notifyEmail || process.env.ADMIN_EMAIL || ''
-    if (to) payload.sendEmail({ to, subject: `[AI Vastra] ${status === 'pending' ? 'Please moderate' : 'New comment'}: “${doc.title}”`, text: `${name} <${email}> wrote on ${SITE_URL}${getPath(coll, doc)}\n\n${content}\n\nModerate: ${SITE_URL}/admin/collections/comments/${created.id}` }).catch(() => {})
+    if (to) payload.sendEmail({ to, subject: `[CMS] ${status === 'pending' ? 'Please moderate' : 'New comment'}: “${doc.title}”`, text: `${name} <${email}> wrote on ${SITE_URL}${getPath(coll, doc)}\n\n${content}\n\nModerate: ${SITE_URL}/admin/collections/comments/${created.id}` }).catch(() => {})
   }
   if (status === 'approved') revalidatePath(getPath(coll, doc))
   return NextResponse.json({ ok: true, status })

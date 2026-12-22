@@ -176,7 +176,7 @@ export default buildConfig({
   email: process.env.SMTP_HOST
     ? nodemailerAdapter({
         defaultFromAddress: process.env.EMAIL_FROM || 'no-reply@example.com',
-        defaultFromName: process.env.TENANT_NAME || 'AI Vastra',
+        defaultFromName: process.env.TENANT_NAME || 'Website Builder',
         transportOptions: {
           host: process.env.SMTP_HOST,
           port: Number(process.env.SMTP_PORT || 587),

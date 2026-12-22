@@ -485,6 +485,8 @@ export function Builder() {
         }
       }
       const d = await api('/api/av/ai/chat', { method: 'POST', body: JSON.stringify({ collection: c, id, builder: true, selected: scope === 'selection' && sel && selGroup === 'aiSections' ? sel.id : undefined, selection, selectionMeta, messages }) })
+      // Scope lock: only ever apply a reply that was made for the document open in this builder.
+      if (d.docId != null && (String(d.docId) !== String(id) || d.collection !== c)) throw new Error('That answer was for a different page, so I did not apply it. Nothing was changed.')
       // A replaced element becomes an edit of its whole HTML field (so Undo works like any other text change).
       if (d.elementEdit?.html && pick?.kind === 'html' && pick.path) {
         const fieldHtml = String(getIn(root0, pick.path) ?? '')
@@ -817,7 +819,7 @@ export function Builder() {
         </aside>}
       </div>
       {aiStatus?.available && chatOpen && !sel && !pick && (
-        <ChatDock status={aiStatus} msgs={msgs} busy={busy} selected={null} onClearSelected={() => { setSelected(null); setPick(null) }}
+        <ChatDock status={aiStatus} msgs={msgs} busy={busy} selected={null} pageName={String(doc?.title || 'this page')} onClearSelected={() => { setSelected(null); setPick(null) }}
           onSend={send} onUndo={undoProposal} onClose={() => setChatOpen(false)} onNew={() => { setMsgs([]); try { sessionStorage.removeItem(msgKey) } catch { /* ignore */ } }} />
       )}
       {bodyOpen && <BodyEditor html={doc.contentHtml || bodyHtml || ''} pick={openPicker} onClose={() => setBodyOpen(false)} onSave={(h) => { editDoc({ contentHtml: h }); setBodyOpen(false) }} />}
@@ -835,7 +837,8 @@ const SUGGEST = [
   { t: 'Write the Google title and description', p: 'Write the SEO title, meta description and focus keyword for this page.' },
 ]
 
-function ChatDock({ status, msgs, busy, selected, onClearSelected, onSend, onUndo, onNew, onClose }: {
+function ChatDock({ status, msgs, busy, selected, pageName, onClearSelected, onSend, onUndo, onNew, onClose }: {
+  pageName?: string
   status: { available: boolean; reason?: string; model?: string; provider?: string } | null
   msgs: Msg[]; busy: boolean; selected: string | null; onClearSelected: () => void
   onSend: (t: string, scope: 'page' | 'selection') => void; onUndo: (i: number) => void; onNew: () => void; onClose: () => void
@@ -873,7 +876,7 @@ function ChatDock({ status, msgs, busy, selected, onClearSelected, onSend, onUnd
     <section className="wb-dock" aria-label="AI assistant">
       <div className="wb-dock-grip" onPointerDown={drag} title="Drag to resize" />
       <div className="wb-dock-head">
-        <span><b>AI assistant</b>{status?.model ? <span className="wb-dock-model">{status.model}</span> : null}</span>
+        <span><b>AI assistant</b>{status?.model ? <span className="wb-dock-model">{status.model}</span> : null}{pageName ? <span className="wb-dock-model" title="The assistant can only change this page. Nothing else on the site is touched.">Editing only: {pageName.slice(0, 40)}</span> : null}</span>
         <span className="wb-dock-acts">
           {msgs.some((m) => !m.inline) && <button onClick={onNew} title="Start a new conversation">New chat</button>}
           <button onClick={() => setMin(!min)} title={min ? 'Show conversation' : 'Hide conversation'}>{min ? '▴' : '▾'}</button>

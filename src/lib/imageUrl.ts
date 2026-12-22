@@ -1,6 +1,6 @@
 /**
  * True when `u` looks like an image file URL (absolute, or a site path such as /api/media/file/…).
- * Guards against a wrong value (e.g. a page link like https://site/lehengas/) pasted into "Featured image URL",
+ * Guards against a wrong value (e.g. a page link like https://site/about/) pasted into "Featured image URL",
  * which would otherwise render as a broken image.
  */
 export function isImageUrl(u: unknown): u is string {

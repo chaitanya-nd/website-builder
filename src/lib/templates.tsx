@@ -1,4 +1,3 @@
-import { themeId } from '@/themes'
 import { bodyOf, hasBody } from '@/lib/body'
 import Link from 'next/link'
 import { Breadcrumbs, type Crumb } from '@/components/Breadcrumbs'
@@ -11,23 +10,7 @@ import { CustomSchema } from '@/components/CustomSchema'
 import { PostCard } from '@/components/PostCard'
 import { RichText } from '@/components/RichText'
 import { Toc } from '@/components/Toc'
-import { SingleCase, SingleGuide } from '@/components/theme/pages/SingleEntry'
-import { SinglePost } from '@/components/theme/pages/SinglePost'
-import { DocumentPage } from '@/components/theme/pages/DocumentPage'
-import { ListingPage } from '@/components/theme/pages/Listing'
-import { MarketplacesPage } from '@/components/theme/pages/MarketplacesPage'
-import { ShopifyPage } from '@/components/theme/pages/ShopifyPage'
-import { BodyClass, pageBodyClass } from '@/components/theme/BodyClass'
-import { AboutPage } from '@/components/theme/pages/AboutPage'
-import { ShowcasePage } from '@/components/theme/pages/ShowcasePage'
-import { VirtualTryOnPage } from '@/components/theme/pages/VirtualTryOnPage'
-import { BlogIndex } from '@/components/theme/pages/BlogIndex'
-import { CategoryPage } from '@/components/theme/pages/CategoryPage'
-import { ContactPage } from '@/components/theme/pages/ContactPage'
-import { DefaultPage } from '@/components/theme/pages/DefaultPage'
 import { DomEdits } from '@/components/theme/DomEdits'
-import { Home as FrontPage } from '@/ui/pages/Home'
-import { PricingPage } from '@/components/theme/pages/PricingPage'
 import { findMany, getGlobalContent, getSettings, isDraft } from '@/lib/data'
 import { extractHeadings } from '@/lib/richtext'
 import { articleSchema, withDefaultSchema } from '@/lib/schema'
@@ -38,41 +21,13 @@ const fmt = (d?: string | null) =>
 
 /** Page router: ported WordPress templates render with the theme markup; the rest fall back to generic blocks. */
 export async function PageTemplate({ doc, crumbs, page, basePath }: { doc: any; crumbs: Crumb[]; page: number; basePath: string }) {
-  const [draft, gc] = await Promise.all([isDraft(), getGlobalContent()])
-  const themed = async () => {
-    switch (doc.template) {
-      case 'front-page': return <FrontPage doc={doc} gc={gc} />
-      case 'category': return <CategoryPage doc={doc} gc={gc} />
-      case 'pricing': return <PricingPage doc={doc} gc={gc} />
-      case 'contact': return <ContactPage doc={doc} gc={gc} />
-      case 'about': return <AboutPage doc={doc} gc={gc} />
-      case 'case-studies': return <ListingPage kind="case" doc={doc} gc={gc} />
-      case 'guide': return <ListingPage kind="guide" doc={doc} gc={gc} />
-      case 'update': return <ListingPage kind="update" doc={doc} gc={gc} />
-      case 'document': return <DocumentPage doc={doc} gc={gc} />
-      case 'shopify': return <ShopifyPage doc={doc} gc={gc} />
-      case 'market-places': return <MarketplacesPage doc={doc} gc={gc} />
-      case 'virtual-try-on': return <VirtualTryOnPage doc={doc} gc={gc} />
-      case 'ai-showcase': return <ShowcasePage doc={doc} gc={gc} />
-      case 'blog': return <BlogIndex gc={gc} page={page} faqSource={doc.acf} />
-      case 'default': return <DefaultPage doc={doc} gc={gc} />
-      default: return null
-    }
-  }
-  const themedNode = themeId() === 'starter' ? null : await themed()
+  const draft = await isDraft()
   return (
     <>
       {draft && <LivePreview />}
       <CustomSchema html={doc.meta?.customSchema} />
       <DomEdits edits={doc.domEdits} />
-      {themedNode && <BodyClass classes={pageBodyClass(doc.template)} />}
-      {themedNode}
-      {themedNode && Array.isArray(doc.aiSections) && doc.aiSections.length > 0 && (
-        <div className="cms ai-sections">
-          <Blocks blocks={doc.aiSections} page={page} basePath={basePath} />
-        </div>
-      )}
-      {!themedNode && (
+      {(
         <div className="cms">
           {doc.slug !== 'home' && crumbs.length > 0 && (
             <div className="container">
@@ -130,6 +85,7 @@ export async function PostTemplate({ doc, collection = 'posts' }: { doc: any; co
         <div className="post-body">
           <Toc headings={headings} />
           {hasBody(doc) && <RichText data={bodyOf(doc)} />}
+          {Array.isArray(doc.aiSections) && doc.aiSections.length > 0 && <div className="cms ai-sections"><Blocks blocks={doc.aiSections} /></div>}
           {tags.length > 0 && (
             <p className="tags">
               {tags.map((t: any) => (
@@ -154,15 +110,7 @@ export async function PostTemplate({ doc, collection = 'posts' }: { doc: any; co
   )
 }
 
-/** Guide / case / update / review → theme single templates. */
+/** Guide / case / update / review → the generic entry template. */
 export async function EntryTemplate({ doc, collection }: { doc: any; collection: string }) {
-  const gc = await getGlobalContent()
-  const cls = `single single-${collection.replace(/s$/, '')}`
-  const body = collection === 'guides' ? <SingleGuide doc={doc} gc={gc} /> : collection === 'cases' ? <SingleCase doc={doc} gc={gc} /> : <SinglePost doc={doc} gc={gc} collection={collection} />
-  return (
-    <>
-      <BodyClass classes={cls} />
-      {body}
-    </>
-  )
+  return <PostTemplate doc={doc} collection={collection} />
 }

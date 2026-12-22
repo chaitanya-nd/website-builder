@@ -55,7 +55,7 @@ export function AdminToolbar() {
       <div className="avtb-side">
         <div className="avtb-item">
           <a href="/admin" className="avtb-brand">
-            <img src="/brand/favicon.svg?v=2" alt="" width={20} height={20} />
+            <img src="/brand/wb-icon.svg" alt="" width={20} height={20} />
             <span className="avtb-text">Studio</span>
             <Icon n="chevron" />
           </a>

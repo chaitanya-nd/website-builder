@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
  */
 export async function GET() {
   const s: any = await getSettings().catch(() => null)
-  const site = esc(s?.siteName || 'AI Vastra')
+  const site = esc(s?.siteName || 'Website Builder')
   return new Response(xsl(site), { headers: { 'Content-Type': 'text/xsl; charset=UTF-8', 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex' } })
 }
 

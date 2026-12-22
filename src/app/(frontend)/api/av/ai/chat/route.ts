@@ -254,7 +254,7 @@ export async function POST(req: Request) {
     })
     // What the model said, re-sent as history on the next turn (keeps multi-turn edits coherent).
     const history = JSON.stringify({ reply, action: finalAction, sections, ops, fieldEdits, elementEdit, domEdits, seo, page })
-    return NextResponse.json({ sessionId: session.id, reply, action: finalAction, sections, ops, fieldEdits, elementEdit, domEdits, result, seo, page, warnings, history })
+    return NextResponse.json({ docId: String(doc.id), collection, sessionId: session.id, reply, action: finalAction, sections, ops, fieldEdits, elementEdit, domEdits, result, seo, page, warnings, history })
   } catch (e) {
     const err = e instanceof AiError ? e : new AiError('Something went wrong while generating.', 500)
     await log({ error: err.message }).catch(() => null)

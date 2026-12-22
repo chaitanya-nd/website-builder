@@ -6,24 +6,9 @@ import config from '@payload-config'
 
 export const dynamic = 'force-dynamic'
 
-const T = 'src/components/theme/pages'
 /** Which source files render each page template (what a developer edits to change the page). */
 const MAP: Record<string, { title: string; files: string[] }> = {
-  'front-page': { title: 'Home page', files: ['src/ui/pages/Home.tsx'] },
-  category: { title: 'Category landing', files: [`${T}/CategoryPage.tsx`] },
-  pricing: { title: 'Pricing', files: [`${T}/PricingPage.tsx`] },
-  contact: { title: 'Contact', files: [`${T}/ContactPage.tsx`] },
-  about: { title: 'About', files: [`${T}/AboutPage.tsx`] },
-  'case-studies': { title: 'Case studies listing', files: [`${T}/Listing.tsx`] },
-  guide: { title: 'Guides listing', files: [`${T}/Listing.tsx`] },
-  update: { title: 'Product updates listing', files: [`${T}/Listing.tsx`] },
-  document: { title: 'Documentation', files: [`${T}/DocumentPage.tsx`] },
-  shopify: { title: 'Shopify', files: [`${T}/ShopifyPage.tsx`] },
-  'market-places': { title: 'Marketplaces', files: [`${T}/MarketplacesPage.tsx`] },
-  'virtual-try-on': { title: 'Virtual try-on', files: [`${T}/VirtualTryOnPage.tsx`] },
-  'ai-showcase': { title: 'AI showcase', files: [`${T}/ShowcasePage.tsx`] },
-  blog: { title: 'Blog index', files: [`${T}/BlogIndex.tsx`] },
-  default: { title: 'Default page', files: [`${T}/DefaultPage.tsx`] },
+  default: { title: 'Page', files: ['src/lib/templates.tsx'] },
 }
 const ALWAYS = [
   { label: 'Template router (maps the Template field → component)', file: 'src/lib/templates.tsx' },

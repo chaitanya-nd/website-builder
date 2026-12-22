@@ -11,7 +11,7 @@ export function scoreOf(collection: string, d: any): number | null {
   const path = getPath(collection, d)
   return analyze({
     keyword,
-    seoTitle: String(d?.meta?.title || '') || (d?.title ? `${d.title} - AI Vastra` : ''),
+    seoTitle: String(d?.meta?.title || '') || (d?.title ? d.title : ''),
     description: String(d?.meta?.description || '') || stripHtml(String(d?.excerpt || '')).slice(0, 160),
     slug: String(d?.slug || ''),
     url: `${SITE_URL}${path.endsWith('/') ? path : `${path}/`}`,

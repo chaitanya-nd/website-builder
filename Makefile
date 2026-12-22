@@ -1,4 +1,4 @@
-.PHONY: help setup dev up down logs build reset import seed migrate
+.PHONY: help setup dev up down logs build reset seed migrate
 
 help:           ## list commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ -/'
@@ -28,12 +28,8 @@ build:          ## rebuild the app image and recreate the container (fresh Next 
 reset:          ## DANGER: stop and delete the database + media volumes
 	docker compose --profile app down -v
 
-import:        ## import the WordPress export into the running container's DB
-	docker compose exec app pnpm import:wp
-	docker compose exec app docker/revalidate.sh
-
-seed:           ## demo data
-	docker compose exec app pnpm seed
+seed:           ## load the neutral demo content into the running container's DB
+	docker compose exec app pnpm seed:reset
 	docker compose exec app docker/revalidate.sh
 
 migrate:        ## apply DB migrations manually

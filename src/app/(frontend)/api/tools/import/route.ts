@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   const { user } = await payload.auth({ headers: req.headers })
   if (!user || (user as any).role !== 'admin') return NextResponse.json({ error: 'Admins only' }, { status: 403 })
   const body: any = await req.json().catch(() => null)
-  if (!body?.collections && !body?.globals) return NextResponse.json({ error: 'Not an AI Vastra export / backup file.' }, { status: 400 })
+  if (!body?.collections && !body?.globals) return NextResponse.json({ error: 'Not a Website Builder export / backup file.' }, { status: 400 })
   let created = 0, updated = 0, failed = 0
   const errors: string[] = []
   const strip = (d: any) => { const o = { ...d }; for (const k of DROP) delete o[k]; return o }

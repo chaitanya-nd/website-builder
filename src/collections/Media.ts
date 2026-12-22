@@ -10,7 +10,7 @@ export const Media: CollectionConfig = {
     components: { beforeListTable: ['/components/admin/wp/MediaLibrary#MediaLibrary'] },
   },
   hooks: {
-    // Image SEO (Rank Math): fill a missing alt text from the file name, e.g. "ai-saree-draping.webp" → "ai saree draping".
+    // Image SEO (Rank Math): fill a missing alt text from the file name, e.g. "team-photo.webp" → "team photo".
     beforeValidate: [
       ({ data, req }) => {
         if (data && !String(data.alt || '').trim()) {

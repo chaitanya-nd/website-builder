@@ -17,7 +17,7 @@ export const notifyOnPublish =
       if (!to.length) return doc
       const url = absoluteUrl(getPath(collection, doc))
       const by = (req.user as any)?.name || (req.user as any)?.email || 'Scheduled publish'
-      void req.payload.sendEmail({ to, subject: `[AI Vastra] Published: “${doc.title}”`, text: `“${doc.title}” is now live.\n\n${url}\n\nPublished by ${by}.` }).catch(() => {})
+      void req.payload.sendEmail({ to, subject: `[CMS] Published: “${doc.title}”`, text: `“${doc.title}” is now live.\n\n${url}\n\nPublished by ${by}.` }).catch(() => {})
     } catch { /* never block publishing */ }
     return doc
   }

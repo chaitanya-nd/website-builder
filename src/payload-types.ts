@@ -1236,6 +1236,7 @@ export interface ImageBlock {
  */
 export interface Media {
   id: number;
+  _objectKey?: string | null;
   /**
    * Alt text — required for SEO and accessibility. Filled from the file name if left empty.
    */
@@ -1251,7 +1252,6 @@ export interface Media {
    * Remote file this record points at (WordPress import).
    */
   externalUrl?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -4381,7 +4381,7 @@ export interface AiSession {
 export interface AutoLink {
   id: number;
   /**
-   * Comma-separate variants: "virtual try-on, virtual tryon"
+   * Comma-separate variants: "web design, website design"
    */
   keyword: string;
   /**
@@ -7540,13 +7540,13 @@ export interface SectionCategoriesSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  _objectKey?: T;
   alt?: T;
   title?: T;
   caption?: T;
   description?: T;
   folder?: T;
   externalUrl?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

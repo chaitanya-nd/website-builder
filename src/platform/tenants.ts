@@ -29,6 +29,7 @@ export const logEvent = (id: number, message: string, level: 'info' | 'warn' | '
 export function publicUrl(t: Pick<Tenant, 'slug' | 'domain' | 'port' | 'driver'>) {
   const base = process.env.PLATFORM_BASE_DOMAIN
   if (t.domain) return `https://${t.domain}`
-  if (t.driver === 'docker' && base) return `https://${t.slug}.${base}`
+  // A per-client hostname only works behind the reverse proxy (Caddy). Without PLATFORM_CADDY_DIR (local dev) use the published port.
+  if (t.driver === 'docker' && base && process.env.PLATFORM_CADDY_DIR) return `https://${t.slug}.${base}`
   return `http://localhost:${t.port}`
 }

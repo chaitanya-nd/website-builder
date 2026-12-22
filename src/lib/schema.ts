@@ -102,7 +102,7 @@ export function typedSchema(doc: A, url: string, image?: string): A | null {
     case 'SoftwareApplication':
       return { '@type': 'SoftwareApplication', ...base, applicationCategory: d.applicationCategory || 'BusinessApplication', operatingSystem: d.operatingSystem || 'Web', offers: offer, aggregateRating: rating }
     case 'Course':
-      return { '@type': 'Course', ...base, provider: { '@type': 'Organization', name: d.provider || 'AI Vastra', sameAs: SITE_URL }, offers: offer, aggregateRating: rating }
+      return { '@type': 'Course', ...base, provider: { '@type': 'Organization', name: d.provider || SITE_URL, sameAs: SITE_URL }, offers: offer, aggregateRating: rating }
     case 'Event':
       return { '@type': 'Event', ...base, startDate: d.startDate, endDate: d.endDate, eventAttendanceMode: d.eventMode ? `https://schema.org/${d.eventMode}` : undefined, location: d.location ? (/^https?:/.test(d.location) ? { '@type': 'VirtualLocation', url: d.location } : { '@type': 'Place', name: d.location }) : undefined, offers: offer, organizer: { '@id': `${SITE_URL}/#organization` } }
     case 'VideoObject':
