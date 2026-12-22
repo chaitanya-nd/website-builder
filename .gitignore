@@ -9,3 +9,8 @@ rwp.zip
 media/
 shot.png
 .DS_Store
+
+# platform runtime data
+.platform/
+.next-tenants/
+public/_av/

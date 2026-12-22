@@ -1,0 +1,17 @@
+# Reverse proxy for the platform and every client site.
+#  - platform.<base-domain>        -> the superadmin console (platform container)
+#  - <slug>.<base-domain>, custom  -> each client's container (snippets written by the provisioner into sites.d/)
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		# Only domains registered for a client may get a certificate.
+		ask http://platform:3100/platform/api/domain-allowed
+	}
+}
+
+platform.{$PLATFORM_BASE_DOMAIN} {
+	reverse_proxy platform:3100
+	encode zstd gzip
+}
+
+import /etc/caddy/sites.d/*.caddy

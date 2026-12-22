@@ -1,3 +1,4 @@
+import { themeId } from '@/themes'
 import { bodyOf, hasBody } from '@/lib/body'
 import Link from 'next/link'
 import { Breadcrumbs, type Crumb } from '@/components/Breadcrumbs'
@@ -58,7 +59,7 @@ export async function PageTemplate({ doc, crumbs, page, basePath }: { doc: any; 
       default: return null
     }
   }
-  const themedNode = await themed()
+  const themedNode = themeId() === 'starter' ? null : await themed()
   return (
     <>
       {draft && <LivePreview />}

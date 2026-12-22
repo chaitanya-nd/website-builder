@@ -43,6 +43,7 @@ import { AiSessions, AiSettings } from '@/collections/AiSessions'
 import { AutoLinks } from '@/collections/AutoLinks'
 import { rankSnapshotTask } from '@/jobs/rankSnapshot'
 import { activityPlugin } from '@/hooks/activity'
+import { planLimitsPlugin } from '@/hooks/planLimits'
 import { MediaFolders } from '@/collections/MediaFolders'
 import { Comments } from '@/collections/Comments'
 import { getPath, SITE_URL } from '@/lib/urls'
@@ -175,7 +176,7 @@ export default buildConfig({
   email: process.env.SMTP_HOST
     ? nodemailerAdapter({
         defaultFromAddress: process.env.EMAIL_FROM || 'no-reply@example.com',
-        defaultFromName: 'AI Vastra',
+        defaultFromName: process.env.TENANT_NAME || 'AI Vastra',
         transportOptions: {
           host: process.env.SMTP_HOST,
           port: Number(process.env.SMTP_PORT || 587),
@@ -197,7 +198,7 @@ export default buildConfig({
       collections: SEO_COLLECTIONS,
       uploadsCollection: 'media',
       tabbedUI: false,
-      generateTitle: ({ doc }) => `${(doc as any)?.title ?? (doc as any)?.name ?? ''} - Website Builder`,
+      generateTitle: ({ doc }) => `${(doc as any)?.title ?? (doc as any)?.name ?? ''} - ${process.env.TENANT_NAME || 'Website Builder'}`,
       generateDescription: ({ doc }) =>
         ((doc as any)?.excerpt || (doc as any)?.description || '').toString().slice(0, 160),
       generateURL: ({ doc, collectionSlug }) => `${SITE_URL}${getPath(collectionSlug || 'pages', doc as any)}`,
@@ -286,5 +287,6 @@ export default buildConfig({
     }),
     // must stay last: audits the collections added by the plugins above too
     activityPlugin,
+    planLimitsPlugin,
   ],
 })

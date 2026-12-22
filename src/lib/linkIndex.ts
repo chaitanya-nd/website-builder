@@ -3,7 +3,7 @@ import { getPath } from './urls'
 
 /** Collections whose body HTML can link to each other. */
 export const LINK_COLLECTIONS = ['posts', 'pages', 'guides', 'cases', 'updates', 'reviews'] as const
-const HOSTS = new Set([(() => { try { return new URL(process.env.NEXT_PUBLIC_SITE_URL || '').host.replace(/^www\./, '') } catch { return '' } })()].filter(Boolean))
+const HOSTS = new Set([(() => { try { return new URL(process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || '').host.replace(/^www\./, '') } catch { return '' } })()].filter(Boolean))
 
 /** "/a/b" | "https://example.com/a/b/?x#y" → "/a/b/" (null for external / non-page links). */
 export function internalPath(href: string): string | null {

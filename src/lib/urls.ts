@@ -2,7 +2,8 @@
  * Single source of truth for public URLs. Mirrors the WordPress permalink
  * structure (/%postname%/, plus CPT bases) so rankings carry over.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3100').replace(
+// Runtime value (SITE_URL) wins so ONE prebuilt image can serve any client's domain.
+export const SITE_URL = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3100').replace(
   /\/$/,
   '',
 )

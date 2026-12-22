@@ -41,7 +41,7 @@ export async function GET(req: Request) {
   const list = [...m.files.map((file) => ({ label: `Page component — ${m.title}`, file })), ...ALWAYS]
   const files = await Promise.all(
     list.map(async ({ label, file }) => {
-      const abs = path.join(process.cwd(), file)
+      const abs = path.join(/*turbopackIgnore: true*/ process.cwd(), file)
       try {
         const src = await readFile(abs, 'utf8')
         return { label, file, abs, lines: src.split('\n').length, src: src.length > 120_000 ? src.slice(0, 120_000) + '\n… (truncated)' : src }

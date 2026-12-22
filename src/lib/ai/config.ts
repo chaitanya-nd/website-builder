@@ -1,5 +1,5 @@
 import type { Payload } from 'payload'
-import { providerProblem, type ProviderConfig } from './providers'
+import { encryptKey, PROVIDER_KINDS, providerProblem, type ProviderConfig, type ProviderKind } from './providers'
 
 /** USD per 1M tokens (input, output) — used for the budget cap and the usage log. Unknown models count as 0. */
 const PRICES: Record<string, [number, number]> = {
@@ -12,7 +12,12 @@ const PRICES: Record<string, [number, number]> = {
 /** AI settings, read from Settings → AI assistant (database). Nothing comes from the environment. */
 export async function loadAi(payload: Payload) {
   const s: any = await payload.findGlobal({ slug: 'ai-settings' as any, depth: 0, overrideAccess: true }).catch(() => ({}))
-  const providers: ProviderConfig[] = Array.isArray(s?.providers) ? s.providers : []
+  let providers: ProviderConfig[] = Array.isArray(s?.providers) ? s.providers : []
+  // Platform-provided AI (plan credits): used only while the client has not set up a provider of their own.
+  const pk = process.env.AI_PLATFORM_KIND as ProviderKind | undefined
+  if (!providers.length && pk && PROVIDER_KINDS[pk]) {
+    providers = [{ id: 'platform', kind: pk, name: 'Platform AI', enabled: true, model: process.env.AI_PLATFORM_MODEL || PROVIDER_KINDS[pk].defaultModel, baseUrl: process.env.AI_PLATFORM_BASE_URL || PROVIDER_KINDS[pk].defaultBaseUrl, ...(process.env.AI_PLATFORM_KEY ? { keyEnc: encryptKey(process.env.AI_PLATFORM_KEY) } : {}) }]
+  }
   const usable = providers.filter((p) => !providerProblem(p))
   const provider = usable.find((p) => p.id === s?.defaultProvider) ?? usable[0] ?? null
   const firstProblem = providers.length ? providers.map(providerProblem).find(Boolean) ?? null : null

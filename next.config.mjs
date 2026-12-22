@@ -3,6 +3,10 @@ import { withPayload } from '@payloadcms/next/withPayload'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   devIndicators: false,
+  // Never trace the big import archives / uploads into the server bundle (they sit in the project root).
+  outputFileTracingExcludes: { '*': ['./*.wpress', './*.zip', './media/**', './assets/**', './seed/**', './.platform/**', './.next-*/**', './public/wp-content/**'] },
+  // Each client site run from this same codebase gets its own build folder (set by the platform provisioner).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   // Allow opening the dev server from another PC on the LAN.
   allowedDevOrigins: ['192.168.0.198', '192.168.0.*', 'carport-slingshot-unfiled.ngrok-free.dev', '*.ngrok-free.dev'],
   images: {

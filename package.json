@@ -7,7 +7,9 @@
     "node": ">=20.9"
   },
   "scripts": {
+    "predev": "node scripts/build-av-css.mjs",
     "dev": "next dev -H 0.0.0.0 --port 3100",
+    "prebuild": "node scripts/build-av-css.mjs",
     "build": "next build",
     "start": "next start -H 0.0.0.0 --port 3100",
     "typecheck": "tsc --noEmit",
@@ -18,6 +20,7 @@
     "docker:down": "docker compose down",
     "docker:reset": "docker compose down -v",
     "seed": "tsx scripts/seed.ts",
+    "tenant:init": "tsx scripts/tenant-init.ts",
     "seed:reset": "tsx scripts/seed.ts --reset",
     "extract:wp": "python3 -I scripts/extract-wp.py",
     "import:wp": "tsx scripts/import-wp.ts && tsx scripts/localize-urls.ts",
@@ -40,6 +43,7 @@
   "packageManager": "pnpm@9.12.0",
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",
+    "@aws-sdk/client-s3": "^3.1195.0",
     "@payloadcms/db-postgres": "3.93.0",
     "@payloadcms/email-nodemailer": "3.93.0",
     "@payloadcms/live-preview-react": "3.93.0",
@@ -49,6 +53,7 @@
     "@payloadcms/plugin-redirects": "3.93.0",
     "@payloadcms/plugin-seo": "3.93.0",
     "@payloadcms/richtext-lexical": "3.93.0",
+    "@payloadcms/storage-s3": "3.93.0",
     "@payloadcms/ui": "3.93.0",
     "@tinymce/tinymce-react": "^6.3.1",
     "graphql": "^16.15.0",

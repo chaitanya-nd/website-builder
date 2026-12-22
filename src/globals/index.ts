@@ -56,11 +56,30 @@ export const SiteSettings: GlobalConfig = {
             { name: 'homepageDisplays', type: 'radio', label: 'Your homepage displays', defaultValue: 'page', options: [{ label: 'A static page (the page with slug “home”, or the one chosen below)', value: 'page' }, { label: 'Your latest posts', value: 'posts' }] },
             { name: 'homepagePage', type: 'relationship', relationTo: 'pages', label: 'Homepage', admin: { condition: (_: any, s: any) => s?.homepageDisplays !== 'posts', description: 'Leave empty to use the page with slug “home”.' } },
             { name: 'privacyPolicyPage', type: 'relationship', relationTo: 'pages', label: 'Privacy Policy page', admin: { description: 'Linked from registration and comment forms.' } },
+            { name: 'allowSupportAccess', type: 'checkbox', label: 'Allow platform support to sign in', defaultValue: true, admin: { description: 'Lets our support team open your dashboard for a short, logged session when you ask for help. Turn off to block it.' } },
             { type: 'collapsible', label: 'Maintenance mode', admin: { initCollapsed: true }, fields: [
               { name: 'maintenanceMode', type: 'checkbox', label: 'Show a maintenance page to visitors', defaultValue: false, access: { update: ({ req: { user } }) => (user as any)?.role === 'admin' }, admin: { description: 'Logged-in staff still see the site. Visitors get HTTP 503 with Retry-After, so search engines keep your rankings.' } },
               { name: 'maintenanceTitle', type: 'text', label: 'Heading', defaultValue: 'We’ll be back soon' },
               { name: 'maintenanceMessage', type: 'textarea', label: 'Message', defaultValue: 'We are doing some scheduled maintenance. Please check back shortly.' },
             ] },
+          ],
+        },
+        {
+          label: 'Design',
+          description: 'Colours, fonts and header style for sites on the Starter theme.',
+          fields: [
+            { type: 'row', fields: [
+              { name: 'brandColor', type: 'text', label: 'Brand colour', defaultValue: '#4f46e5', admin: { description: 'Buttons, links and highlights. Example: #4f46e5' } },
+              { name: 'textColor', type: 'text', label: 'Text colour', defaultValue: '#111827' },
+              { name: 'softColor', type: 'text', label: 'Soft background', defaultValue: '#f5f6fa' },
+            ] },
+            { type: 'row', fields: [
+              { name: 'headingFont', type: 'select', label: 'Heading font', defaultValue: 'Inter', options: ['Inter', 'Poppins', 'Playfair Display', 'DM Serif Display', 'Space Grotesk', 'Montserrat', 'Lora'] },
+              { name: 'bodyFont', type: 'select', label: 'Body font', defaultValue: 'Inter', options: ['Inter', 'Poppins', 'Open Sans', 'Lato', 'Source Sans 3', 'Nunito'] },
+              { name: 'radius', type: 'select', label: 'Corner style', defaultValue: '12', options: [{ label: 'Square', value: '0' }, { label: 'Soft', value: '6' }, { label: 'Rounded', value: '12' }, { label: 'Pill', value: '24' }] },
+            ] },
+            { name: 'headerStyle', type: 'select', label: 'Header', defaultValue: 'light', options: [{ label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }, { label: 'Brand colour', value: 'brand' }] },
+            { name: 'footerText', type: 'textarea', label: 'Footer text', admin: { description: 'A short line under the footer menus (address, tagline…).' } },
           ],
         },
         {

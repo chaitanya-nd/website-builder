@@ -1,3 +1,4 @@
+import { tenant } from '@/lib/tenant'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -68,6 +69,13 @@ export async function POST(req: Request) {
     const month = await payload.find({ collection: 'ai-sessions' as any, overrideAccess: true, pagination: false, depth: 0, select: { costUsd: true } as any, where: { createdAt: { greater_than_equal: start.toISOString() } } })
     const spent = (month.docs as any[]).reduce((n, d) => n + (Number(d.costUsd) || 0), 0)
     if (spent >= cfg.monthlyBudgetUsd) return NextResponse.json({ error: 'This month’s AI budget is used up. An admin can raise the monthly budget in Settings → AI assistant.' }, { status: 429 })
+  }
+
+  // Plan limit (platform-managed sites): AI requests per month.
+  if (tenant.limits.aiCredits != null) {
+    const start = new Date(); start.setUTCDate(1); start.setUTCHours(0, 0, 0, 0)
+    const used = await payload.count({ collection: 'ai-sessions' as any, overrideAccess: true, where: { createdAt: { greater_than_equal: start.toISOString() } } })
+    if (used.totalDocs >= tenant.limits.aiCredits) return NextResponse.json({ error: `Your plan’s ${tenant.limits.aiCredits} AI requests for this month are used up. Ask your account manager to upgrade your plan.` }, { status: 402 })
   }
 
   // The page, read with the editor's own permissions (no access = no assistant). No id = a new page being set up.

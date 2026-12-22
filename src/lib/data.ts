@@ -4,26 +4,27 @@ import { unstable_cache } from 'next/cache'
 import { draftMode } from 'next/headers'
 import { getPayload, type CollectionSlug } from 'payload'
 import { cache } from 'react'
+import { guarded, skipPrerender } from './buildGuard'
 import type { GlobalContent, Navigation, SiteSetting } from '@/payload-types'
 
-export const getClient = cache(async () => getPayload({ config }))
+export const getClient = cache(async () => { await skipPrerender(); return getPayload({ config }) })
 
-export const getSettings = unstable_cache(
+export const getSettings = guarded(unstable_cache(
   async () => (await getClient()).findGlobal({ slug: 'site-settings', depth: 1 }) as Promise<SiteSetting>,
   ['site-settings'],
   { tags: ['site-settings', 'globals'] },
-)
-export const getNavigation = unstable_cache(
+))
+export const getNavigation = guarded(unstable_cache(
   async () => (await getClient()).findGlobal({ slug: 'navigation', depth: 2 }) as Promise<Navigation>,
   ['navigation'],
   { tags: ['navigation', 'globals'] },
-)
-export const getGlobalContent = unstable_cache(
+))
+export const getGlobalContent = guarded(unstable_cache(
   async () =>
     (await getClient()).findGlobal({ slug: 'global-content', depth: 2 }) as Promise<GlobalContent>,
   ['global-content'],
   { tags: ['global-content', 'globals'] },
-)
+))
 
 export async function isDraft() {
   try {
@@ -170,11 +171,11 @@ export async function findRedirect(pathname: string) {
   return hit
 }
 
-export const getPluginSettings = unstable_cache(
+export const getPluginSettings = guarded(unstable_cache(
   async () => (await getClient()).findGlobal({ slug: 'plugin-settings', depth: 0 }) as Promise<any>,
   ['plugin-settings'],
   { tags: ['plugin-settings', 'globals'] },
-)
+))
 
 /** Rank Math 404 Monitor: record a missing URL (fire and forget). */
 export async function log404(uri: string, referer?: string | null, ua?: string | null) {

@@ -14,6 +14,17 @@ A dynamic CMS + visual site builder (Next.js 16 + Payload 3 + Postgres). One app
 
 `src/app/(frontend)/design.css` + `src/components/theme/DesignMotion.tsx` apply the dark "Midnight" interface to every page: floating pill navigation, aurora glows, glass cards with a cursor spotlight, huge display type, scroll-reveal motion and a scroll progress bar. They never change text, headings or markup, so SEO is untouched. Colours, radii and fonts are tokens at the top of `design.css`. To go back to the original WordPress look, remove the `design.css` import and `<DesignMotion />` in `src/app/(frontend)/layout.tsx`.
 
+## Platform mode — many clients from one codebase
+
+Set `PLATFORM_ENABLED=true` (see `.env.example`) and open **`/platform`**: the superadmin console. It has its own database (`PLATFORM_DATABASE_URL`) and does not use Payload.
+- **Clients → New client** creates a client's own database, runs the migrations, creates the owner login and a starter home page, starts the site and shows a one-time owner password. The client signs in at their own `/admin`.
+- Each client is a separate run of this same app (`APP_MODE=site`) with its own `DATABASE_URL`, secrets, media folder and domain. Dev uses the `process` driver (a `next dev` per client on ports 3200+); production uses the `docker` driver (one container per client) behind Caddy — see `deploy/docker-compose.platform.yml`.
+- Superadmin roles: **owner** (everything), **support** (clients), **billing** (plans). Every action is written to the audit log.
+- **Safety and operations** (all from the console): nightly and on-demand **backups** (database + media, kept under `.platform/backups`, optional off-site mirror via `PLATFORM_BACKUP_MC_TARGET`) with **Restore as a new client**; **Upgrades** (build and tag an image, then roll it out: canary clients first, then batches, with a pre-upgrade backup and automatic rollback if a site fails its health check); **Health** page, Prometheus metrics at `/platform/api/metrics` (`PLATFORM_METRICS_TOKEN`), automatic restart of crashed sites and an alert webhook (`PLATFORM_ALERT_WEBHOOK`); optional per-client **sleep when idle**; staging copies.
+- New clients run the **Starter theme** (`TENANT_THEME=starter`): a clean header/footer, colours, fonts and corner style set in Settings → Design, and pages built from the section library. AI Vastra keeps its own theme.
+- **Self-service signup** (`PLATFORM_SIGNUP=true`): visitors create their own site at `/platform/signup` (email link to confirm, free Starter plan, their own password). If they describe their business, the AI designs and publishes a first site (4–6 pages, menu, colours, fonts). Existing clients can do the same any time from **Build with AI** in their dashboard. AI for new clients comes from the platform (`PLATFORM_AI_KIND`, `PLATFORM_AI_MODEL`, `PLATFORM_AI_KEY`, `PLATFORM_AI_BASE_URL`, counted against the plan's AI credits) until they add their own provider. Local testing without email: `PLATFORM_SIGNUP_SHOW_LINK=true` shows the confirm link on screen.
+- Full design, phases and current status: [`docs/PLATFORM_PLAN.md`](docs/PLATFORM_PLAN.md).
+
 ## Run everything (site + admin) with one command
 
 Payload runs inside Next.js as the backend, so ONE process serves the public site (`/`), the API and our admin dashboard (`/admin`).

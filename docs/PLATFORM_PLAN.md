@@ -1,6 +1,27 @@
 # Website Builder Platform — Enterprise Multi-Client Plan
 
 
+## Implementation status (updated 2026-12-22)
+
+| Area | State |
+|---|---|
+| Control plane: superadmin console at `/platform` (clients, plans, team & roles, audit log, own login with lock-out and sessions) | **Done, tested** |
+| Provisioner: per-client database + role, secrets, owner account, starter page, start, health check, suspend / resume / restart / archive / delete, owner password reset | **Done, tested** (process and docker drivers) |
+| Isolation: own database, media, secrets and logins per client; cross-login fails; control-plane credentials never reach client sites | **Tested** |
+| `docker` driver (container per client, 768 MB / 1 CPU limits), prebuilt image (DB-independent build, ~3.6 GB) | **Done, tested** with live containers |
+| S3 / MinIO media (bucket + scoped key per client) | **Done, tested** (upload, serve, backup, restore into a new bucket) |
+| Plan limits (pages, seats, storage, AI credits), invite flow, owner role, support access (audited, single-use, client can switch off) | **Done**; seat limit, support login and usage endpoint tested, AI-credit cap and storage cap not exercised |
+| Usage metering, invoices (generate, mark paid), billing page | **Done**; not exercised end-to-end |
+| Backups (nightly + on demand, retention, off-site mirror hook), restore as a new client | **Done, tested** (dump + media, restored to a working new client) |
+| Rolling upgrades: canary first, batches, pre-upgrade snapshot, health check, automatic rollback and halt | **Done, tested** (a deliberately broken image was rolled back; a good one rolled out to all clients) |
+| Monitoring: health page, Prometheus `/platform/api/metrics`, self-healing restart, alert webhook | **Done**; health page and heal loop written, metrics endpoint not scraped yet |
+| Staging copy / publish to live, idle sleep + wake on request | **Written, not tested** |
+| Phase 1 theme layer: `starter` theme (header, footer, design tokens: colours, fonts, corners, header style; sections from the block library); AI Vastra keeps its own CSS and look | **Done, tested** visually on a new client; AI Vastra checked on the home page only |
+| Caddy snippets, on-demand TLS, production compose stack in `deploy/` | **Written, not run** (needs a VPS and domain) |
+| Self-service signup (`/platform/signup`): form with honeypot + timing check + per-IP/email/global rate limits, email verification link, Starter plan, owner chooses their own password (never stored after setup), live progress page | **Done, tested locally** (link shown on screen when no SMTP; real email needs `PLATFORM_SMTP_*`) |
+| AI "build my whole site from a brief": client dashboard page **Build with AI** (preview → save as drafts or publish; existing pages never overwritten; sets menu, colours, fonts) and automatic first-site build right after signup | **Done, tested locally against a mock model**; not yet run with a real model (set `PLATFORM_AI_*`) |
+| Site kits, SSO, payment gateway, Redis, Grafana/Loki | **Not started** |
+
 ## Context
 
 Today `website-builder` (Next.js 16 + Payload 3 + Postgres, our own `/admin` dashboard, visual builder and AI assistant) serves **one** site: AI Vastra. Its brand, theme and settings are baked into the code and into one `.env`.

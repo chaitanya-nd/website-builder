@@ -5,7 +5,7 @@ import { MFA_COOKIE, mfaCookieValid, tokenClaims } from '@/lib/totp'
 const ROBOTS = 'noindex, nofollow, noarchive, nosnippet, noimageindex'
 const SECRET = process.env.PAYLOAD_SECRET || ''
 
-const isPublicPath = (p: string) => !/^\/(api|admin|_next|_vercel)(\/|$)/.test(p) && !/\.[^/]*$/.test(p)
+const isPublicPath = (p: string) => !/^\/(api|admin|platform|_next|_vercel)(\/|$)/.test(p) && !/\.[^/]*$/.test(p)
 
 /** "Block search engines" switch from the database (Admin → Search visibility), cached for 10 s. Fails closed. */
 type Maint = { title: string; message: string; site: string } | null
@@ -59,6 +59,8 @@ function mfaGate(req: NextRequest): NextResponse | null {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
+  // visitor activity (used by the platform to put idle sites to sleep); health checks and internal calls don't count
+  if (!pathname.startsWith('/api/av/health') && req.headers.get('x-av-internal') !== SECRET) (globalThis as any).__wbLastHit = Date.now()
   const mfa = mfaGate(req)
   if (mfa) return withRobots(mfa)
   // Old WordPress login / dashboard bookmarks

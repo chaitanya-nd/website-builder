@@ -1251,6 +1251,7 @@ export interface Media {
    * Remote file this record points at (WordPress import).
    */
   externalUrl?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -7545,6 +7546,7 @@ export interface MediaSelect<T extends boolean = true> {
   description?: T;
   folder?: T;
   externalUrl?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -8110,11 +8112,30 @@ export interface SiteSetting {
    */
   privacyPolicyPage?: (number | null) | Page;
   /**
+   * Lets our support team open your dashboard for a short, logged session when you ask for help. Turn off to block it.
+   */
+  allowSupportAccess?: boolean | null;
+  /**
    * Logged-in staff still see the site. Visitors get HTTP 503 with Retry-After, so search engines keep your rankings.
    */
   maintenanceMode?: boolean | null;
   maintenanceTitle?: string | null;
   maintenanceMessage?: string | null;
+  /**
+   * Buttons, links and highlights. Example: #4f46e5
+   */
+  brandColor?: string | null;
+  textColor?: string | null;
+  softColor?: string | null;
+  headingFont?:
+    ('Inter' | 'Poppins' | 'Playfair Display' | 'DM Serif Display' | 'Space Grotesk' | 'Montserrat' | 'Lora') | null;
+  bodyFont?: ('Inter' | 'Poppins' | 'Open Sans' | 'Lato' | 'Source Sans 3' | 'Nunito') | null;
+  radius?: ('0' | '6' | '12' | '24') | null;
+  headerStyle?: ('light' | 'dark' | 'brand') | null;
+  /**
+   * A short line under the footer menus (address, tagline…).
+   */
+  footerText?: string | null;
   /**
    * Used where a title template contains %sep%.
    */
@@ -8922,9 +8943,18 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   homepageDisplays?: T;
   homepagePage?: T;
   privacyPolicyPage?: T;
+  allowSupportAccess?: T;
   maintenanceMode?: T;
   maintenanceTitle?: T;
   maintenanceMessage?: T;
+  brandColor?: T;
+  textColor?: T;
+  softColor?: T;
+  headingFont?: T;
+  bodyFont?: T;
+  radius?: T;
+  headerStyle?: T;
+  footerText?: T;
   separator?: T;
   titleTemplate?: T;
   defaultDescription?: T;

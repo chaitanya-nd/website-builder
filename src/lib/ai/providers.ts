@@ -43,6 +43,7 @@ const secret = () => {
   if (!s) throw new ConfigError('PAYLOAD_SECRET is not set; cannot protect API keys.', 500)
   return createHash('sha256').update(`ai-provider-keys:${s}`).digest()
 }
+export function encryptKey(plain: string) { return encrypt(plain) }
 function encrypt(plain: string) {
   const iv = randomBytes(12)
   const c = createCipheriv('aes-256-gcm', secret(), iv)

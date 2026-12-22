@@ -29,7 +29,10 @@ const NOTES: Record<string, string> = {
   columns: '2–4 short side-by-side columns, each with optional image, heading, text and a link.',
   html: 'Free-form section: semantic HTML in `html` plus optional CSS in `css` (scoped to this section automatically). Use for layouts the other blocks cannot express. No <script>, no forms, no iframes. Use <h2>/<h3> (never <h1>).',
 }
+/** Whole-site generation may also use the hero (each generated page has no template heading above it). */
+const SITE_NOTES: Record<string, string> = { hero: 'Top-of-page banner with the page\'s one <h1> (heading). Use it exactly once, as the first section of each page.' }
 export const AI_BLOCKS = Object.keys(NOTES)
+const SITE_BY_SLUG = new Map(pageBlocks.filter((b) => AI_BLOCKS.includes(b.slug) || b.slug in SITE_NOTES).map((b) => [b.slug, b] as const))
 const BY_SLUG = new Map(pageBlocks.filter((b) => AI_BLOCKS.includes(b.slug)).map((b) => [b.slug, b] as const))
 
 const flat = (fields: Field[]): Field[] =>
@@ -85,9 +88,9 @@ function normStyle(v: any): Record<string, unknown> | undefined {
 }
 
 /** Text catalogue of the blocks for the system prompt. */
-export function blockCatalogue(): string {
-  return [...BY_SLUG.values()]
-    .map((b: Block) => `- blockType "${b.slug}" — ${NOTES[b.slug]}\n${describe(b.fields)}`)
+export function blockCatalogue(site = false): string {
+  return [...(site ? SITE_BY_SLUG : BY_SLUG).values()]
+    .map((b: Block) => `- blockType "${b.slug}" — ${NOTES[b.slug] ?? SITE_NOTES[b.slug]}\n${describe(b.fields)}`)
     .join('\n\n') + `\n\nEvery block above also accepts an optional "style" object:\n${STYLE_DOC}`
 }
 
@@ -201,12 +204,12 @@ function norm(fields: Field[], input: any, ctx: NormCtx, where: string): { value
 }
 
 /** Validate the sections the model proposed. Unknown or incomplete sections are dropped with a warning. */
-export function normalizeSections(raw: unknown, ctx: NormCtx): any[] {
+export function normalizeSections(raw: unknown, ctx: NormCtx, site = false): any[] {
   const list = Array.isArray(raw) ? raw.slice(0, 20) : []
   const out: any[] = []
   list.forEach((s: any, i: number) => {
     const type = String(s?.blockType || '')
-    const block = BY_SLUG.get(type)
+    const block = (site ? SITE_BY_SLUG : BY_SLUG).get(type)
     const where = `section ${i + 1} (${type || 'unknown'})`
     if (!block) { ctx.warnings.push(`Skipped ${where}: not a block the assistant can use`); return }
     const input = { ...s }

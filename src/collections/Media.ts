@@ -34,7 +34,7 @@ export const Media: CollectionConfig = {
   access: { read: anyone, create: can('upload_files'), update: can('upload_files'), delete: can('upload_files') },
   upload: {
     // Local disk for now. Swap to R2 via src/storage.ts (STORAGE_DRIVER=r2).
-    staticDir: 'media',
+    staticDir: process.env.MEDIA_DIR || 'media',
     mimeTypes: ['image/*', 'application/pdf', 'video/mp4'],
     filesRequiredOnCreate: false,
     adminThumbnail: ({ doc }) => (doc as any).externalUrl || (doc as any).sizes?.thumbnail?.url || (doc as any).url || null,
@@ -51,6 +51,8 @@ export const Media: CollectionConfig = {
     ],
   },
   fields: [
+    // Used by the S3 storage driver. Declared always so the database schema is the same for every storage driver.
+    { name: '_objectKey', type: 'text', admin: { hidden: true, readOnly: true, disableBulkEdit: true, disableListColumn: true, disableListFilter: true, disableGroupBy: true } },
     {
       name: 'alt',
       type: 'text',

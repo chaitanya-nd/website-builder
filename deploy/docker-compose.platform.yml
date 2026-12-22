@@ -1,0 +1,63 @@
+# Production stack for the multi-client platform (one VPS).
+#   cp deploy/.env.platform.example deploy/.env.platform   # fill in the secrets
+#   docker build -t website-builder:latest .
+#   docker compose -f deploy/docker-compose.platform.yml --env-file deploy/.env.platform up -d
+# Every client site is a separate container (wb-site-<slug>) of the same image, started by the platform.
+name: wb-platform
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: wb_admin, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: postgres }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [wb]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U wb_admin"], interval: 5s, retries: 10 }
+
+  # The platform may only create/stop/remove containers — it never touches the raw Docker socket.
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+    restart: unless-stopped
+    environment: { CONTAINERS: 1, VOLUMES: 1, IMAGES: 1, EXEC: 1, POST: 1, NETWORKS: 0, SERVICES: 0, SWARM: 0 }
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [wb]
+
+  platform:
+    image: website-builder:latest
+    restart: unless-stopped
+    depends_on: { postgres: { condition: service_healthy } }
+    environment:
+      APP_MODE: platform
+      PLATFORM_ENABLED: "true"
+      PLATFORM_SECRET: "${PLATFORM_SECRET}"
+      PLATFORM_DATABASE_URL: "postgres://wb_admin:${POSTGRES_PASSWORD}@postgres:5432/website_builder_platform"
+      PLATFORM_PG_ADMIN_URL: "postgres://wb_admin:${POSTGRES_PASSWORD}@postgres:5432/postgres"
+      PLATFORM_TENANT_DB_HOST: postgres
+      PLATFORM_TENANT_DB_PORT: "5432"
+      PLATFORM_ADMIN_EMAIL: "${PLATFORM_ADMIN_EMAIL}"
+      PLATFORM_ADMIN_PASSWORD: "${PLATFORM_ADMIN_PASSWORD}"
+      PLATFORM_DRIVER: docker
+      PLATFORM_IMAGE: website-builder:latest
+      PLATFORM_DOCKER_NETWORK: wb-platform_wb
+      PLATFORM_BASE_DOMAIN: "${PLATFORM_BASE_DOMAIN}"
+      PLATFORM_CADDY_DIR: /etc/caddy/sites.d
+      PLATFORM_CADDY_CONTAINER: wb-caddy
+      DOCKER_HOST: tcp://socket-proxy:2375
+      # The platform has no CMS of its own; these only satisfy the shared build.
+      DATABASE_URL: "postgres://wb_admin:${POSTGRES_PASSWORD}@postgres:5432/website_builder_platform"
+      PAYLOAD_SECRET: "${PLATFORM_SECRET}"
+      NEXT_PUBLIC_SITE_URL: "https://platform.${PLATFORM_BASE_DOMAIN}"
+    volumes: ["./caddy/sites.d:/etc/caddy/sites.d", "platform-data:/app/.platform"]
+    networks: [wb]
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: wb-caddy
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { ACME_EMAIL: "${ACME_EMAIL}", PLATFORM_BASE_DOMAIN: "${PLATFORM_BASE_DOMAIN}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "./caddy/sites.d:/etc/caddy/sites.d", "caddy-data:/data"]
+    networks: [wb]
+
+volumes: { pgdata: {}, platform-data: {}, caddy-data: {} }
+networks: { wb: {} }

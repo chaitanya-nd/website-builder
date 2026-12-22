@@ -19,7 +19,7 @@ export function Shell({ session, children }: { session: { user: any; can: (c: an
   return (
     <div className="d-app">
       <aside className="d-side">
-        <Link href="/admin" className="d-brand"><Logo /><span>Website Builder<small>Admin dashboard</small></span></Link>
+        <Link href="/admin" className="d-brand"><Logo /><span>{process.env.TENANT_NAME || 'Website Builder'}<small>Admin dashboard</small></span></Link>
         <NavClient sections={sections} />
         <div className="d-side-foot">Website Builder · v1</div>
       </aside>

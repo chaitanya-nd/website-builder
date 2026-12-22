@@ -9,6 +9,10 @@ import * as migration_20261120_124349_workflow_security_feeds from './20261120_1
 import * as migration_20261123_074548_sitemap_options from './20261123_074548_sitemap_options';
 import * as migration_20261127_060825_ai_assistant from './20261127_060825_ai_assistant';
 import * as migration_20261218_080020_builder_elements from './20261218_080020_builder_elements';
+import * as migration_20261222_045321_platform_fields from './20261222_045321_platform_fields';
+import * as migration_20261222_054404_media_object_key from './20261222_054404_media_object_key';
+import * as migration_20261222_055335_support_access from './20261222_055335_support_access';
+import * as migration_20261222_062332_design_tokens from './20261222_062332_design_tokens';
 
 export const migrations = [
   {
@@ -64,6 +68,26 @@ export const migrations = [
   {
     up: migration_20261218_080020_builder_elements.up,
     down: migration_20261218_080020_builder_elements.down,
-    name: '20261218_080020_builder_elements'
+    name: '20261218_080020_builder_elements',
+  },
+  {
+    up: migration_20261222_045321_platform_fields.up,
+    down: migration_20261222_045321_platform_fields.down,
+    name: '20261222_045321_platform_fields',
+  },
+  {
+    up: migration_20261222_054404_media_object_key.up,
+    down: migration_20261222_054404_media_object_key.down,
+    name: '20261222_054404_media_object_key',
+  },
+  {
+    up: migration_20261222_055335_support_access.up,
+    down: migration_20261222_055335_support_access.down,
+    name: '20261222_055335_support_access',
+  },
+  {
+    up: migration_20261222_062332_design_tokens.up,
+    down: migration_20261222_062332_design_tokens.down,
+    name: '20261222_062332_design_tokens'
   },
 ];
