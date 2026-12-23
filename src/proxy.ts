@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { hostIndexable, isProduction } from '@/lib/env'
+import { LANDING_PATH, landingEnabled } from '@/lib/landing'
 import { MFA_COOKIE, mfaCookieValid, tokenClaims } from '@/lib/totp'
 
 const ROBOTS = 'noindex, nofollow, noarchive, nosnippet, noimageindex'
@@ -63,6 +64,15 @@ export async function proxy(req: NextRequest) {
   if (!pathname.startsWith('/api/av/health') && req.headers.get('x-av-internal') !== SECRET) (globalThis as any).__wbLastHit = Date.now()
   const mfa = mfaGate(req)
   if (mfa) return withRobots(mfa)
+  // Platform host: "/" is the product's own landing page (rendered at LANDING_PATH). Client sites keep their own home page.
+  // Indexing here is decided by the environment alone: the platform has no CMS database to ask.
+  if (pathname === '/' && landingEnabled() && (req.method === 'GET' || req.method === 'HEAD')) {
+    const u = req.nextUrl.clone()
+    u.pathname = LANDING_PATH
+    const r = NextResponse.rewrite(u)
+    if (!isProduction || !hostIndexable(req.headers.get('x-forwarded-host') || req.headers.get('host'))) r.headers.set('X-Robots-Tag', ROBOTS)
+    return r
+  }
   // Old WordPress login / dashboard bookmarks
   if (pathname === '/wp-login.php') return withRobots(NextResponse.redirect(new URL(req.nextUrl.searchParams.get('action') === 'register' ? '/register/' : '/login/', req.url), 302))
   // WordPress attachment pages
