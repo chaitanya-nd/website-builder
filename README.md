@@ -28,7 +28,8 @@ Payload runs inside Next.js as the backend, so ONE process serves the public sit
 | Command | What it does |
 |---|---|
 | `make setup` | **First run on a new machine**: creates `.env` from `.env.example` if it is missing, then does `make up` |
-| `make dev` | Local development: Postgres in Docker + hot-reload site/admin on http://localhost:3100 |
+| `make dev` | Local development: Postgres in Docker + hot-reload site/admin on http://localhost:3100. Starts in seconds; a brand-new empty database gets the committed migrations applied automatically (then run `pnpm seed` for demo content) |
+| `make dev-push` | Same, but auto-syncs the DB schema from the code (`DB_PUSH=true`). **Slow (~5 min, it inspects all ~630 tables)**: use it only while you are changing fields, then run `pnpm migrate:create <name>` |
 | `make up` | **Everything in Docker** (Postgres + site + admin): migrates the DB, builds on first start, then serves on `:3100` |
 | `make logs` / `make down` | Follow logs / stop (data kept) |
 | `make build` | Rebuild the image and recreate the container (use after code changes) |
@@ -75,7 +76,7 @@ Uploaded media goes to `./media` (gitignored). To move to Cloudflare R2 later se
 | Area | How it works here |
 |---|---|
 | **Environment safety** | `SITE_ENV=local\|staging\|production`. Only `production` is indexable; every other environment gets `noindex` meta, `X-Robots-Tag` header and `Disallow: /` automatically (plus the *Block all search engines* switch in Site settings). The admin dashboard shows the current environment. |
-| **Database** | Dev uses auto-sync (`push`). Production runs the committed migrations in `src/migrations` at startup (`prodMigrations`). After changing collections: `pnpm migrate:create <name>`; apply manually with `pnpm migrate`. Verified: the initial migration builds all 195 tables on an empty DB. |
+| **Database** | Dev and production both build the database from the committed migrations; schema auto-sync (`push`) is off unless you set `DB_PUSH=true` (`make dev-push`). If a database was created by an older push-mode dev server and the code has new fields, run `make dev-push` once to catch it up. Production runs the committed migrations in `src/migrations` at startup (`prodMigrations`). After changing collections: `pnpm migrate:create <name>`; apply manually with `pnpm migrate`. Verified: the initial migration builds all 195 tables on an empty DB. |
 | **Build / deploy order** | `pnpm migrate` → `pnpm build` → `pnpm start` (against a migrations-managed database). Don't run a production-mode build against your dev database: it was created by auto-sync, and Payload will stop to ask about data loss. To verify locally, create a scratch DB (`create database wb_build`), point `DATABASE_URL` at it, run `NODE_ENV=production pnpm migrate && pnpm build`. |
 | **Form emails** | Set `SMTP_*` + `EMAIL_FROM`. Each form's *Emails* tab decides who is notified (`{{*:table}}` = all fields). `FORM_NOTIFY_TO` pre-fills it on import. Without `SMTP_HOST`, emails are logged to the console. |
 | **Mailchimp** | Set `MAILCHIMP_API_KEY` + `MAILCHIMP_LIST_ID`, then tick *Subscribe to Mailchimp* on a form (the "Newsletter" form has it). Failures never block a submission. |

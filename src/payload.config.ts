@@ -167,8 +167,10 @@ export default buildConfig({
   },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL },
-    // Dev: schema auto-sync. Switch to migrations (`payload migrate:create`) before production.
-    push: process.env.NODE_ENV !== 'production',
+    // Schema auto-sync ("push") is OFF by default: with ~630 tables it introspects the whole database on every start
+    // and takes ~5 minutes. Dev databases are built from the committed migrations instead (`make dev` does this on an
+    // empty database). Opt in only while you are changing fields: `make dev-push` (or DB_PUSH=true pnpm dev).
+    push: process.env.DB_PUSH === 'true' && process.env.NODE_ENV !== 'production',
     // Production: apply committed migrations at startup (src/migrations). Create new ones with `pnpm migrate:create`.
     prodMigrations: migrations,
   }),

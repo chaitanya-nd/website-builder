@@ -1,4 +1,4 @@
-.PHONY: help setup dev up down logs build reset seed migrate
+.PHONY: help setup dev dev-push up down logs build reset seed migrate
 
 help:           ## list commands
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ -/'
@@ -8,9 +8,14 @@ setup:          ## first run on a new machine: create .env from .env.example if 
 	docker compose --profile app up -d --build
 	@echo Ready: http://localhost:3100  admin: http://localhost:3100/admin
 
-dev:            ## local dev: Postgres in Docker + site & admin with hot reload (http://localhost:3100, /admin)
+dev:            ## local dev: Postgres in Docker + site & admin with hot reload (http://localhost:3100, /admin). Starts in seconds.
 	docker compose up -d --wait postgres
+	node --env-file=.env scripts/ensure-db.mjs
 	pnpm dev
+
+dev-push:       ## like dev, but auto-syncs the DB schema from the code (SLOW, ~5 min; only while you are changing fields)
+	docker compose up -d --wait postgres
+	DB_PUSH=true pnpm dev
 
 up:             ## everything in Docker (db + site + admin), detached
 	docker compose --profile app up -d --build
