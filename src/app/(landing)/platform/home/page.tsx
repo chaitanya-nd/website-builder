@@ -322,7 +322,6 @@ export default function Landing() {
         </div>
         <div className="lp-wrap lp-foot-base">
           <span>© {year} Website Builder</span>
-          <span>Built with Next.js, Payload CMS and PostgreSQL</span>
         </div>
       </footer>
 

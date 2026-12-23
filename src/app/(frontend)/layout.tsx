@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <AdminToolbar />
         <Motion />
         <StarterHeader />
-        <main id="main">{children}</main>
+        <main id="main" className="cms">{children}</main>
         <StarterFooter />
         {trackingAllowed && s.headScripts && <div hidden dangerouslySetInnerHTML={{ __html: s.headScripts }} />}
         {trackingAllowed && ps?.bodyOpenScripts && <div hidden dangerouslySetInnerHTML={{ __html: ps.bodyOpenScripts }} />}
